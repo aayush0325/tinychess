@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="author" content="Aayush Khanna">
+  <title>TinyChess | Chess in a single pass</title>
+  <link rel="stylesheet" href="print.css">
+</head>
+<body>
+<article class="cover">
+  <header><strong>TinyChess</strong><span>Aayush Khanna &nbsp; / &nbsp; 13 December 2026</span></header>
+  <main>
+    <h1>Chess in a single pass</h1>
+    <p class="lead">Can a million-parameter transformer learn which squares are under attack without being given an attack map?</p>
+    <div class="pair illustration">
+      <div>{{board}}</div>
+      <div>
+        <h2>White to move</h2>
+        <p>In game 133, Stockfish has just played <b>20…Nd4</b>. White can take the knight. The network sees a better finish.</p>
+        <dl>{{example}}</dl>
+        <p>The rook on h1 protects h8. The queen moves up the file and delivers mate. The model scored every legal move from the current board in one forward pass.</p>
+      </div>
+    </div>
+    <h2>The two models nearly tied</h2>
+    <p>Each learned from the same 40 million Lichess positions. One received explicit attack maps; the other saw only pieces and special-move rights. Both predicted about <b>53% of held-out human moves</b>. In the pieces-only network, a linear readout recovered opponent attacks from layer four with <b>0.998 AUROC</b>.</p>
+    <p>Across 576 games at three Stockfish settings, the policies scored around <b>1,750–1,780</b> on this test’s rating scale. Reinforcement learning produced the highest point estimate, but the experiment could not resolve a strength gain. These are engine-setting estimates, not human ratings.</p>
+    <p>One checkpoint fits in 4.08 MiB and takes about five milliseconds to choose a move on one laptop CPU thread. Training and probing cost $1.92 in Modal usage.</p>
+    <p class="note"><a href="https://github.com/aayush0325/tinychess/releases/latest/download/TinyChess-demo.zip">Download the offline demo</a>, extract it and open index.html. Choose “Study a mate against Stockfish” to compare all three checkpoints on this position. See the <a href="https://github.com/aayush0325/tinychess">source and match records</a> and <a href="https://huggingface.co/aayush0325/tinychess-1m">model weights</a>.</p>
+  </main>
+  <footer><span>Overview</span><span>1 / 7</span></footer>
+</article>
+<article>
+  <header><strong>TinyChess</strong><span>Architecture and data</span></header>
+  <main>
+    <h2>What does the board tell us?</h2>
+    <p>The network has 64 tokens, one per square. When Black moves, the encoder reflects ranks and exchanges colors so that friendly pawns always advance upward. The low four bits encode occupant, castling rights on rooks and a legal en passant target. A second version adds 12 bits indicating which friendly and opposing piece types attack each square, including pinned defenders.</p>
+    <p>Each of six pre-normalized blocks has width 128, four heads and a 384-unit GELU feed-forward layer. In each 32-dimensional head, <b>2D rotary position embeddings</b> rotate 16 query/key dimensions by file and 16 by rank. A learned square embedding preserves absolute location. The two runs share the same 1,062,595-parameter layout, seed, initial weights and shuffled example order.</p>
+    <p>A dot product between source and destination vectors scores moves. Extra keys distinguish knight, bishop and rook promotions. A rules library masks illegal actions. A separate mean-pooled head predicts the eventual result from the mover’s perspective. It does not choose the move.</p>
+    <figure id="learning">
+    <h3>Validation accuracy during training</h3>
+    <div class="legend"><span class="pieces">Pieces only</span><span class="attacks">Attack features</span><em>Top-1 %, by positions processed</em></div>
+    {{learning}}
+    </figure>
+    <p class="caption">The early advantage from attack flags narrowed. At 40M positions the pieces-only model led by 0.14 percentage points on validation top 1. Attack features had the lower validation log loss, the selection criterion for RL.</p>
+    <h3>Game-disjoint test results</h3>
+    {{policy}}
+    <p class="caption">50,000 test positions. Top 1 and top 3 measure the played move, NLL is mean policy negative log likelihood in nats, and W/D/L is outcome accuracy. Uniform legal play gives 6.05% expected top 1.</p>
+    <p>The source is the October 2026 Lichess 2000+ release [1]. Games were split by URL hash before shuffling. Common openings still recur. We filtered out 10,085 test rows whose canonical boards matched a training board using a 64-bit fingerprint. Accuracy held up on the <b>39,915 remaining rows</b>. These are unseen board configurations, not necessarily unseen tactical patterns.</p>
+  </main>
+  <footer><span>Controlled comparison</span><span>2 / 7</span></footer>
+</article>
+<article>
+  <header><strong>TinyChess</strong><span>Representation analysis</span></header>
+  <main>
+    <h2>Where do attacks become readable?</h2>
+    <p>Freeze the transformer. From one square’s hidden vector, predict whether any opposing piece attacks that square. The same linear readout applies to every square in a layer. No legal moves or attack labels enter the pieces-only network before the readout.</p>
+    <figure id="probes">
+    <div class="legend"><span class="pieces">Pieces only</span><span class="attacks">Attack features</span><span class="control">Untrained, pieces only</span><em>AUROC</em></div>
+    {{probe}}
+    </figure>
+    <p class="caption">Separate ridge regressions (λ = 10, unpenalized intercept) fit on all squares of 8,192 train boards. Evaluation: 4,096 unseen boards, 262,144 squares, 49.8% positive. A tied positive/negative pair earns half credit.</p>
+    <p>Even before attention, piece identity and location make some squares more likely to be attacked. The untrained network reaches 0.824 at layer four. After training, the pieces-only readout rises from 0.783 at input to <b>0.998 at layer four</b>. The attack-feature model starts near 1.0 because the answer is encoded in its inputs. Decodability alone cannot tell us how the policy uses the information.</p>
+    <h3>What happens if a head goes silent?</h3>
+    <div class="pair">
+      <div>
+        {{heads}}
+        <p class="caption">Pieces only. Increase in move NLL after muting one head, in nats. Darker cells indicate larger effects.</p>
+      </div>
+      <div>
+        <p>We zeroed each head’s output before its block’s mixing projection, one at a time, on the same 4,096 boards. <b>Layer 1, head 1</b> caused the largest loss increase: +0.726 nats. With attack inputs, the largest change was +0.180, at layer 3, head 3.</p>
+        <p>Removing all attack flags from the trained attack model at inference reduced novel-board accuracy from 52.8% to 25.5%. It relies on that input despite its sibling’s success without it.</p>
+      </div>
+    </div>
+    <p class="note">Attention is not a move probability. In the cover position, layer six’s mean attention from h4 to h7 is {{a7}}, more than the {{a8}} sent to h8. Yet Qh8# wins the move ranking. Use Inspect → Head → Mute this head for a direct intervention.</p>
+  </main>
+  <footer><span>Frozen probes and interventions</span><span>3 / 7</span></footer>
+</article>
+<article>
+  <header><strong>TinyChess</strong><span>Reinforcement learning</span></header>
+  <main>
+    <h2>Can engine feedback improve play?</h2>
+    <p>The attack-feature policy was fine-tuned as a <b>one-step contextual bandit</b>. At each of 98,304 training positions (plies 12–99), the current policy sampled four legal moves with replacement. Stockfish 14.1 evaluated each distinct resulting board at 2,048 nodes from the original mover’s perspective. It supplied rewards, never a list of target moves.</p>
+    <div class="equations">
+      <p>Reward &nbsp; r<sub>i</sub> = tanh(centipawns<sub>i</sub> / 350)</p>
+      <p>Advantage &nbsp; A<sub>i</sub> = r<sub>i</sub> − mean of the three other rewards</p>
+      <p>Loss &nbsp; = −mean[A<sub>i</sub> log π(a<sub>i</sub> | s)] + 0.12 KL(π ‖ π<sub>supervised</sub>)</p>
+    </div>
+    <p>Terminal wins and losses score ±1, draws zero. The leave-one-out baseline compares moves within one position. The KL penalty anchors the policy to its supervised parent. Training used 512 AdamW updates of 192 boards at a learning rate of 0.000025. The final policy was evaluated without engine assistance. It has no self-play or multi-turn credit assignment.</p>
+    <h3>Independent check on greedy decisions</h3>
+    <p>On 1,024 held-out, nonforced positions from the same ply range, the greedy RL move differed from its parent 97 times. A separate Stockfish 17.1 audit at 10,000 nodes preferred 44 changes, disliked 52 and tied one. The mean reward change over all boards was <b>+0.0011</b> (95% position bootstrap: −0.0043 to +0.0072). This compares two chosen moves, not regret against an optimal move.</p>
+    <div class="pair illustration miss">
+      <div>{{miss}}</div>
+      <div>
+        <h3>A missed mate</h3>
+        <p>In this held-out position, White has <b>25.Qa8#</b>. The supervised policy gave that move 71.7%. After RL its probability fell to 28.8%, behind Qxf5 at 53.0%.</p>
+        <p>Among 112 test positions where the human delivered mate, the parent found a mating move in 95 and RL in 90. This small, human-selected subset is diagnostic, not a general puzzle rating.</p>
+        <p class="caption">In the demo, choose Games → Study the missed mate after RL. Switch checkpoints to compare this position.</p>
+      </div>
+    </div>
+  </main>
+  <footer><span>One-step policy gradients</span><span>4 / 7</span></footer>
+</article>
+<article>
+  <header><strong>TinyChess</strong><span>Playing strength</span></header>
+  <main>
+    <h2>576 games against Stockfish</h2>
+    <p>We fixed 32 distinct, six-ply opening lines, ranging from the Sicilian to the Queen’s Gambit. Each model played both sides of every line against each of three <b>Stockfish 17.1 UCI_Elo settings</b>. Every model turn used a single greedy policy call. No opening book was used beyond the six prescribed plies.</p>
+    <h3>Results by engine setting</h3>
+    {{ratings}}
+    <p class="caption">Wins / draws / losses from the model’s perspective, 64 games per setting. Stockfish: UCI_LimitStrength on, one thread, 16 MiB hash and 10,000 nodes per move. All games finished within the 400-ply cap.</p>
+    <h3>Estimating performance</h3>
+    <p>A win earns one point and a draw earns half. For each model we solved for the rating R that makes the total expected score match the observed points across the three opponent settings r.</p>
+    <div class="equations"><p>Expected points per game = 1 / (1 + 10<sup>(r − R) / 400</sup>)</p></div>
+    <p>We resampled whole openings 10,000 times, keeping their colors, opponents and checkpoint results together. The paired RL difference was <b>+28 Elo</b>, with a 95% interval of <b>−65 to +118</b>. The pieces-only difference was +6, with an interval of −86 to +95. These runs cannot reliably rank the three policies.</p>
+    <h3>More draws explain the highest score</h3>
+    <p>Against the 1900 setting, the RL model won four fewer games than its parent, yet scored 5.5 more points. Its draws rose from 6 to 25. Fourteen of those 25 draws came by threefold repetition. The policy does not observe repetition history. The game harness declares a draw on the third occurrence or after 50 moves without a capture or pawn move, in addition to automatic endings.</p>
+    <p class="note"><b>What the number means.</b> The estimate is a performance index against a weakened engine at a fixed node budget. UCI_Elo is a requested setting, not an independent measurement of playing strength here. The intervals reflect opening variation; they omit calibration error, training-seed variation and human opponent behavior. Do not report these results as FIDE or Lichess ratings.</p>
+    <p class="caption">Audit trail: all games are available in the demo’s Games menu and in results/arena/*.pgn. The engine randomizes weakened play, so a new run can differ.</p>
+  </main>
+  <footer><span>Color-reversed matches</span><span>5 / 7</span></footer>
+</article>
+<article>
+  <header><strong>TinyChess</strong><span>Engineering and reproducibility</span></header>
+  <main>
+    <h2>From H100 to a laptop</h2>
+    <p>Both supervised models trained on Modal, one H100 each. A C++ preprocessor generated square features and legal actions. Compact signed 16-bit rows kept the entire training pool resident on each GPU. Fixed-shape CUDA graphs replayed the forward and backward passes in mixed bfloat16 precision.</p>
+    <p>Each model saw 40,000 batches of 1,000 rows, without replacement, using seed 42. AdamW used β = (0.9, 0.98), weight decay 0.05 and gradient clipping at 1.0. The learning rate warmed up over 1,000 steps to 0.0015 and cosine-decayed to 0.00015. Loss was legal-move cross-entropy plus 0.25 times outcome cross-entropy. Both validation NLL minima occurred at the final step.</p>
+    <p>The supervised loops took 684 and 686 seconds, about 58,000 boards per second per GPU. The RL loop took 142 seconds on an L4 with ten CPU engine workers. Modal reported <b>$1.92</b> across preparation, training, setup attempts and probe apps. This is metered app usage, before credits, excluding local electricity and bandwidth.</p>
+    <h3>Single-thread CPU inference</h3>
+    {{latency}}
+    <p class="caption">Ryzen 7 7435HS, PyTorch 2.9.1 CPU. Per checkpoint: 20 warmup positions and 500 timed calls, batch one, including encoding, legal filtering and ranking. Each FP32 checkpoint occupies 4.08 MiB.</p>
+    <p>The browser uses a freestanding C implementation compiled to WebAssembly SIMD. The same weights drive playback, interactive moves, 24 attention maps and head muting. Parity tests compare legal-move probabilities, outcomes and attention rows against PyTorch on both colors and special moves. Browser timing covers only the neural pass.</p>
+    <h3>Sources and scope</h3>
+    <p class="caption">[1] N. Atanelishvili, <a href="https://huggingface.co/datasets/nikaata007/chessnet-lichess-2000plus">Chessnet Lichess 2000+ positions</a>, revision ecba752c, CC0. Data from the <a href="https://database.lichess.org/">Lichess open database</a>. Both players rated ≥2000, base time ≥180 seconds. Results include time forfeits; the outcome head is not a centipawn evaluator.</p>
+    <p class="caption">[2] A. Ruoss et al., <a href="https://arxiv.org/abs/2402.04494">Amortized Planning with Large-Scale Transformers: A Case Study on Chess</a> (2024). Inspiration for search-free play. This study imitates human moves and is not a reproduction of ChessBench’s action-value distillation.</p>
+    <p class="caption">[3] <a href="https://official-stockfish.github.io/docs/stockfish-wiki/UCI-%26-Commands.html">Stockfish UCI options</a>. Rules and diagrams: python-chess and Cburnett. See the project README for pinned inputs, training commands, test scripts and artifact paths.</p>
+  </main>
+  <footer><span>Runtime and references</span><span>6 / 7</span></footer>
+</article>
+<article class="appendix">
+  <header><strong>TinyChess</strong><span>Visual appendix</span></header>
+  <main>
+    <h2>From a position to a prediction</h2>
+    <figure id="architecture">
+      <h3>One pass through the attack-feature model</h3>
+      <svg class="flow" viewBox="0 0 665 190" role="img" aria-label="Square encoding feeds six transformer blocks and splits into policy and outcome heads.">
+        <defs>
+          <marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M0 0L10 5 0 10Z"/>
+          </marker>
+        </defs>
+        <path class="connector" d="M160 95H191"/>
+        <path class="connector" d="M410 95H429V44H447"/>
+        <path class="connector" d="M410 95H429V146H447"/>
+        <rect x="0" y="18" width="160" height="154" rx="6"/>
+        <text x="80" y="45" class="label">64 squares</text>
+        <text x="80" y="70">16 occupant codes</text>
+        <text x="80" y="90">12 attack flags</text>
+        <text x="80" y="123">28 → 128 channels</text>
+        <text x="80" y="144">+ square embedding</text>
+        <g class="encoder">
+          <rect x="193" y="18" width="217" height="154" rx="6"/>
+          <text x="301" y="45" class="label">6 transformer blocks</text>
+          <text x="301" y="70">Pre-norm · 4 heads × 32</text>
+          <text x="301" y="90">File + rank RoPE on Q, K</text>
+          <text x="301" y="123">Residual MLP with GELU</text>
+          <text x="301" y="144">128 → 384 → 128</text>
+        </g>
+        <rect x="449" width="216" height="88" rx="6" class="output"/>
+        <text x="557" y="23" class="label">Move pointer</text>
+        <text x="557" y="46">64 × 88 → {{legal}} legal moves</text>
+        <text x="557" y="69" class="prediction">{{best_move}}</text>
+        <rect x="449" y="102" width="216" height="88" rx="6"/>
+        <text x="557" y="125" class="label">Game outcome</text>
+        <text x="557" y="148">Mean pool → win / draw / loss</text>
+        <text x="557" y="171" class="prediction">{{wdl}}</text>
+      </svg>
+      <figcaption>Game 133, White to move. The policy scores source and destination pairs. The outcome head estimates the human game result independently of the move ranking.</figcaption>
+    </figure>
+    <figure id="attention">
+      <h3>What the queen on h4 attends to</h3>
+      <div class="boards">{{attention}}</div>
+      <figcaption>Mean across four heads. Each board scales violet to its own peak, listed below the board. At layer 6, h7 receives {{a7}} and h8 receives {{a8}}. The model still chooses Qh8#.</figcaption>
+    </figure>
+    <figure id="strength">
+      <h3>Performance against Stockfish 17.1</h3>
+      {{intervals}}
+      <figcaption>Estimated Elo on this fixed engine protocol, with 95% opening-bootstrap intervals. The paired difference for RL versus its parent is +28 [−65, +118] over 32 shared openings.</figcaption>
+    </figure>
+  </main>
+  <footer><span>Illustrations from the saved checkpoints and games</span><span>7 / 7</span></footer>
+</article>
+<div id="preview">
+  <div>
+    <strong>TinyChess</strong>
+    <p>Chess in a single pass</p>
+    <p>Play a 1.06M-parameter transformer and explore its attention.</p>
+    <dl>{{example}}</dl>
+  </div>
+  {{board}}
+</div>
+</body>
+</html>

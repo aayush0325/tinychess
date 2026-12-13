@@ -1,0 +1,26 @@
+[
+  {
+    "description": "tinychess-prep",
+    "cost": "0.00260746"
+  },
+  {
+    "description": "tinychess-pair",
+    "cost": "1.78168026"
+  },
+  {
+    "description": "tinychess-reinforce",
+    "cost": "0.05837938"
+  },
+  {
+    "description": "tinychess-pair",
+    "cost": "0.00112651"
+  },
+  {
+    "description": "tinychess-probes",
+    "cost": "0.07115588"
+  },
+  {
+    "description": "tinychess-prep",
+    "cost": "0.00573148"
+  }
+]

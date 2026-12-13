@@ -1,0 +1,38 @@
+@font-face{font-family:Alegreya;src:url("assets/alegreya.woff2") format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Figtree;src:url("assets/figtree.woff2") format("woff2");font-weight:300 900;font-display:swap}
+:root {
+  --paper:#faf7f0;
+  --raised:#fffcf6;
+  --ink:#30211e;
+  --walnut:#4a3027;
+  --bark:#614132;
+  --light:#f4dfbc;
+  --dark:#b27b56;
+  --faint:#f0ebe1;
+  --line:#d9cfc1;
+  --muted:#705f55;
+  --cream:#ebdfce;
+  --lilac:#c7abea;
+  --wash:#ece2f7;
+  --violet:#673d90;
+  --heat:#9961ec;
+  --last:#fff095;
+  --danger:#993c29;
+  --book:Alegreya,Georgia,serif;
+  --sans:Figtree,system-ui,sans-serif;
+  --caption:0.875rem;
+  --body:1rem;
+  --section:1.65rem;
+  --title:clamp(1.6rem,2.6vw,2.25rem);
+  --xs:4px;
+  --sm:8px;
+  --md:12px;
+  --lg:20px;
+  --xl:28px;
+  --xxl:44px;
+  --corner:6px;
+  --panel:14px;
+  --lift:0 8px 24px rgb(66 41 26 / 15%);
+  --ease:160ms cubic-bezier(.2,.8,.3,1);
+  --focus:3px solid var(--violet);
+}

@@ -1,0 +1,15 @@
+.*
+*.py
+requirements*.txt
+/*.md
+__pycache__/
+data
+dist
+models
+report
+results
+tests
+tinychess
+web/node_modules/
+web/package*.json
+web/runtime.c

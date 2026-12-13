@@ -1,0 +1,5 @@
+web/assets/*.js linguist-generated=true -diff
+results/** linguist-generated=true
+models/*/history.json linguist-generated=true
+*.pt binary
+*.pgn -diff

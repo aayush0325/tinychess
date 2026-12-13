@@ -1,0 +1,5 @@
+torch==2.9.1
+numpy==2.3.5
+chess==1.11.2
+huggingface-hub>=1.0,<3
+safetensors>=0.5,<1

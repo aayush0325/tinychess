@@ -1,0 +1,17 @@
+.venv/
+.vercel/
+.impeccable/
+.env
+.env.*
+.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+data/
+.tools/
+node_modules/
+dist/
+report/render.tmp.html
+*.so
+*.tmp

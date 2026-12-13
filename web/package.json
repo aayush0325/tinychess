@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "scripts": {
+    "vendor": "esbuild node_modules/chess.js/dist/esm/chess.js --bundle --minify --global-name=ChessJS --outfile=assets/chess.js && cp node_modules/chess.js/LICENSE assets/chess.LICENSE"
+  },
+  "dependencies": {
+    "chess.js": "1.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.0"
+  }
+}
