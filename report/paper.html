@@ -25,7 +25,7 @@
     <p>Each learned from the same 40 million Lichess positions. One received explicit attack maps; the other saw only pieces and special-move rights. Both predicted about <b>53% of held-out human moves</b>. In the pieces-only network, a linear readout recovered opponent attacks from layer four with <b>0.998 AUROC</b>.</p>
     <p>Across 576 games at three Stockfish settings, the policies scored around <b>1,750–1,780</b> on this test’s rating scale. Reinforcement learning produced the highest point estimate, but the experiment could not resolve a strength gain. These are engine-setting estimates, not human ratings.</p>
     <p>One checkpoint fits in 4.08 MiB and takes about five milliseconds to choose a move on one laptop CPU thread. Training and probing cost $1.92 in Modal usage.</p>
-    <p class="note"><a href="https://github.com/aayush0325/tinychess/releases/latest/download/TinyChess-demo.zip">Download the offline demo</a>, extract it and open index.html. Choose “Study a mate against Stockfish” to compare all three checkpoints on this position. See the <a href="https://github.com/aayush0325/tinychess">source and match records</a> and <a href="https://huggingface.co/aayush0325/tinychess-1m">model weights</a>.</p>
+    <p class="note"><a href="https://tinychess-1m.vercel.app/?study=mate">Open game 133 in your browser</a> to compare all three checkpoints on this position. See the <a href="https://github.com/aayush0325/tinychess">source and match records</a>, <a href="https://huggingface.co/aayush0325/tinychess-1m">model weights</a> or <a href="https://github.com/aayush0325/tinychess/releases/latest/download/TinyChess-demo.zip">offline demo</a>.</p>
   </main>
   <footer><span>Overview</span><span>1 / 7</span></footer>
 </article>
@@ -94,7 +94,7 @@
         <h3>A missed mate</h3>
         <p>In this held-out position, White has <b>25.Qa8#</b>. The supervised policy gave that move 71.7%. After RL its probability fell to 28.8%, behind Qxf5 at 53.0%.</p>
         <p>Among 112 test positions where the human delivered mate, the parent found a mating move in 95 and RL in 90. This small, human-selected subset is diagnostic, not a general puzzle rating.</p>
-        <p class="caption">In the demo, choose Games → Study the missed mate after RL. Switch checkpoints to compare this position.</p>
+        <p class="caption"><a href="https://tinychess-1m.vercel.app/?study=miss">Study the missed mate after RL</a>. Switch checkpoints to compare this position.</p>
       </div>
     </div>
   </main>

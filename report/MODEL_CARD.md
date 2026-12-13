@@ -35,8 +35,9 @@ model-index:
 
 # TinyChess 1M
 
-**[Offline demo (ZIP)](https://github.com/aayush0325/tinychess/releases/latest/download/TinyChess-demo.zip) ·
-[Research report](https://huggingface.co/aayush0325/tinychess-1m/resolve/main/report.pdf) ·
+**[Play TinyChess](https://tinychess-1m.vercel.app/) ·
+[Offline demo (ZIP)](https://github.com/aayush0325/tinychess/releases/latest/download/TinyChess-demo.zip) ·
+[Research report](https://tinychess-1m.vercel.app/report.pdf) ·
 [Training and evaluation code](https://github.com/aayush0325/tinychess)**
 
 TinyChess ranks legal chess moves in one forward pass on a CPU. Its **1,062,595
@@ -45,11 +46,10 @@ matched supervised models trained from scratch and a third fine-tuned with
 Stockfish rewards. Each model also predicts win, draw and loss for the player
 to move.
 
-In [game 133](https://huggingface.co/aayush0325/tinychess-1m/resolve/main/results/arena/attacks.pgn), the default model
+In [game 133](https://tinychess-1m.vercel.app/?study=mate), the default model
 gave `Qh8#` 59.8% probability. The queen's final attention row put more weight
-on **h7** than **h8**. Extract the demo ZIP, open `index.html` and choose
-*Study a mate against Stockfish* to mute any of the 24 heads and rerun the model
-on that exact position.
+on **h7** than **h8**. Open the position, select a head, then choose *Mute this
+head* to rerun the model without its contribution.
 
 ![Attention from h4 in the recorded mating position at layers 1, 4 and 6](report/attention.png)
 
@@ -152,8 +152,8 @@ settings. It is **not a FIDE or Lichess rating**. The paired 95% interval for th
 RL gain includes zero. Against the 1900 setting, RL scored more points despite
 winning fewer games: 14 of its 25 draws were threefold repetitions. On a separate
 1,024-position audit, RL changed 97 greedy choices; 44 improved the engine reward,
-52 worsened it and one tied. To see a regression, open *Games → Study the missed
-mate after RL* in the demo.
+52 worsened it and one tied. [Study the missed mate after RL](https://tinychess-1m.vercel.app/?study=miss)
+and switch checkpoints to compare the policies on the same board.
 
 ## Training and data
 

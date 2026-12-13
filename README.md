@@ -1,7 +1,7 @@
 # TinyChess
 
-**[Download the browser demo](https://github.com/aayush0325/tinychess/releases/latest/download/TinyChess-demo.zip)** ·
-**[Research paper](web/report.pdf)** ·
+**[Play TinyChess](https://tinychess-1m.vercel.app/)** ·
+**[Research paper](https://tinychess-1m.vercel.app/report.pdf)** ·
 **[Models on Hugging Face](https://huggingface.co/aayush0325/tinychess-1m)** ·
 **[576 recorded games](results/arena/)**
 
@@ -15,22 +15,22 @@ I then fine-tuned the attack-feature model with reinforcement learning and
 played all three against Stockfish. RL had the highest estimated performance
 rating, but the comparison couldn't establish a gain.
 
-[![TinyChess inspecting a real position from a win against Stockfish, with candidate moves and attention from h4.](report/demo.png)](https://github.com/aayush0325/tinychess/releases/latest)
+[![TinyChess inspecting a real position from a win against Stockfish, with candidate moves and attention from h4.](report/demo.png)](https://tinychess-1m.vercel.app/?study=mate)
 
 ## Try the model
 
-Extract the [demo ZIP](https://github.com/aayush0325/tinychess/releases/latest/download/TinyChess-demo.zip)
-and open `index.html`, or open `web/index.html` from a checkout. The
-[WebAssembly SIMD runtime](web/runtime.c) runs locally in a modern browser.
-No Python, API key, GPU or chess engine is needed to play.
+[Open the live board](https://tinychess-1m.vercel.app/) or extract the
+[offline ZIP](https://github.com/aayush0325/tinychess/releases/latest/download/TinyChess-demo.zip)
+and open `index.html`. The [WebAssembly SIMD runtime](web/runtime.c) runs locally
+in your browser. No Python, API key, GPU or chess engine is needed to play.
 
 1. **Play.** Select a piece and its destination. The network replies with its
    highest-probability legal move. Start a new game to play Black.
-2. **Intervene.** Choose *Study a mate against Stockfish* on the score sheet.
+2. **Intervene.** [Study a mate against Stockfish](https://tinychess-1m.vercel.app/?study=mate).
    Inspect `h4` at layer 6. The model gives more attention to `h7` than `h8`,
    but plays `Qh8#`. Select a single head, then *Mute this head*. This zeroes
    its contribution and reruns the network. Attention alone isn't a causal explanation.
-3. **Find a regression.** Under *Games*, select *Study the missed mate after RL*.
+3. **Find a regression.** [Study the missed mate after RL](https://tinychess-1m.vercel.app/?study=miss).
    Switch between the attack-feature and RL checkpoints. The supervised policy
    prefers `Qa8#`; fine-tuning moves `Qxf5` into first place. You can also load a
    FEN, replay any recorded game, or branch from a previous position.
