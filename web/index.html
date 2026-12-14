@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#30211e">
   <title>TinyChess · Play and inspect</title>
-  <meta name="description" content="Play a 1.06M-parameter chess transformer, explore its attention, and compare three policies. Everything runs in your browser.">
+  <meta name="description" content="Play eight search-free chess transformers, trace their moves through each layer and compare their results against Stockfish. Runs in your browser.">
   <meta name="author" content="Aayush Khanna">
   <meta property="og:type" content="website">
   <meta property="og:title" content="TinyChess · Chess in a single pass">
-  <meta property="og:description" content="Play a tiny transformer, inspect its attention and replay 576 games against Stockfish.">
+  <meta property="og:description" content="Play a tiny transformer, solve Lichess puzzles and replay 1,920 games against Stockfish.">
   <meta property="og:image" content="https://tinychess-1m.vercel.app/assets/preview.png">
   <meta property="og:image:alt" content="TinyChess chooses Qh8 mate in a recorded game against Stockfish.">
   <meta name="twitter:card" content="summary_large_image">
@@ -18,8 +18,10 @@
   <script defer src="assets/chess.js"></script>
   <script defer src="assets/runtime.js"></script>
   <script defer src="network.js"></script>
+  <script defer src="assets/research.js"></script>
   <script defer src="assets/matches.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="tour.js"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -38,8 +40,12 @@
     <nav class="shell">
       <div class="brand"><svg viewBox="0 0 45 45" aria-hidden="true"><use href="#white-knight"/></svg>TinyChess</div>
       <span class="strap">A search-free chess transformer</span>
+      <button id="tour-start" disabled>Tour</button>
+      <button id="puzzles">Puzzles</button>
       <button id="games"><svg class="icon"><use href="#score"/></svg>Games</button>
-      <a href="report.pdf" target="_blank" rel="noopener"><span class="wide">Research</span> report<svg class="icon"><use href="#arrow"/></svg></a>
+      <a href="#results">Results</a>
+      <a href="study.html">Study</a>
+      <a href="report.pdf" target="_blank" rel="noopener">PDF<svg class="icon"><use href="#arrow"/></svg></a>
     </nav>
   </header>
   <main class="shell">
@@ -64,48 +70,94 @@
         <button id="forward" title="Next move" aria-label="Next move"><svg class="icon"><use href="#next"/></svg></button>
       </div>
       <p id="hint" aria-live="polite">Loading the local model…</p>
+      <div class="row" id="duel" hidden>
+        <span id="duel-names"></span><button class="text" id="pause">Pause</button>
+      </div>
+      <div class="row" id="challenge" hidden>
+        <button class="text" id="solution">View solution</button>
+        <button class="text" id="next-puzzle">Next puzzle</button>
+      </div>
     </section>
     <aside aria-label="Model analysis">
       <div class="row model-line">
         <label for="model">Checkpoint</label>
-        <select id="model">
-          <option value="attacks">Attack features</option>
-          <option value="pieces">Pieces only</option>
-          <option value="rl">Reinforcement learning</option>
-        </select>
+        <select id="model"></select>
       </div>
       <div class="analysis">
         <div class="row"><h2>Candidate moves</h2><span id="timing"></span></div>
         <div id="moves"></div>
-        <div class="row wdl-title"><strong id="perspective">White’s outlook</strong><span id="wdl"></span></div>
-        <div id="outcome" aria-hidden="true"><div></div><div></div><div></div></div>
+        <div id="outlook">
+          <div class="row wdl-title"><strong id="perspective">White’s outlook</strong><span id="wdl"></span></div>
+          <div id="outcome" aria-hidden="true"><div></div><div></div><div></div></div>
+        </div>
+        <section id="knights" hidden aria-labelledby="knight-title">
+          <h2 id="knight-title">Which knight attacks?</h2>
+          <p id="knight-pair"></p>
+          <div class="tabs" role="group" aria-label="Knight messages">
+            <button>Intact</button>
+            <button>Drop attacker</button>
+            <button>Drop other</button>
+          </div>
+          <p id="knight-effect" aria-live="polite"></p>
+          <a class="text" href="study.html#chapter-14">How this experiment works</a>
+        </section>
       </div>
       <div class="analysis attention">
         <div class="row">
-          <h2>Attention from <span id="query">e2</span></h2>
+          <h2><span id="map-title">Attention from <span id="query">e2</span></span><span id="channel-title" hidden></span></h2>
           <label class="switch"><input type="checkbox" id="show-map" checked><span>Overlay</span></label>
         </div>
         <div class="row filters">
           <div><span>Layer</span><div id="layers" class="tabs" role="group" aria-label="Attention layer"></div></div>
           <label>Head<select id="head">
             <option value="-1">Average</option>
-            <option value="0">Head 1</option><option value="1">Head 2</option>
-            <option value="2">Head 3</option><option value="3">Head 4</option>
           </select></label>
         </div>
         <div id="targets" aria-live="polite"></div>
+        <label id="channel-slider" hidden>Residual channel
+          <input id="channel" type="range" min="1" value="1">
+        </label>
         <p id="map-help">Inspect a square to see its attention in violet. Select a head to mute it and test its effect on the move.</p>
+        <button id="map-mode" class="text">Explore hidden channels</button>
         <div id="ablation" hidden>
           <button id="mute" class="text" aria-pressed="false">Mute this head</button>
           <span id="effect"></span>
+          <p id="cohort"></p>
         </div>
+        <details id="lens">
+          <summary>Trace the move through the layers</summary>
+          <p>Each row uses the final move decoder at an earlier depth. Only the last row decides play. Select a layer to see its attention.</p>
+          <div id="trace"></div>
+        </details>
       </div>
       <div class="row record-title"><h2>Score sheet</h2><button class="text" id="load">Load FEN</button></div>
       <div id="record"></div>
     </aside>
   </main>
+  <section class="shell" id="results" aria-labelledby="ranking-title">
+    <div class="row">
+      <h2 id="ranking-title">Tournament standings</h2>
+      <div class="tabs" id="metrics" role="group" aria-label="Compare checkpoints by">
+        <button data-view="play" aria-pressed="true">Matches</button>
+        <button data-view="learn" aria-pressed="false">Prediction</button>
+        <button data-view="tactics" aria-pressed="false">Tactics</button>
+        <button data-view="inside" aria-pressed="false">Inside</button>
+      </div>
+    </div>
+    <p id="protocol"></p>
+    <table aria-describedby="protocol"><thead id="columns"></thead><tbody id="standings"></tbody></table>
+    <p id="contrast"></p>
+    <p id="confirmation"></p>
+    <div class="resources">
+      <a href="study.html">Read the full study</a>
+      <a href="study.html#chapter-4">Learn the math</a>
+      <a href="?study=knights">Try the knight experiment</a>
+      <a href="https://github.com/aayush0325/tinychess/tree/main/results">Data and PGNs</a>
+      <a href="https://github.com/aayush0325/tinychess/releases/latest/download/TinyChess-demo.zip">Offline ZIP</a>
+    </div>
+  </section>
   <footer class="shell">
-    <span>1.06M parameters · 6 layers · 2D RoPE</span>
+    <span id="architecture"></span>
     <span>Local inference with WebAssembly</span>
     <div class="row">
       <a class="text" href="https://github.com/aayush0325/tinychess" target="_blank" rel="noopener">GitHub</a>
@@ -118,6 +170,24 @@
       <button id="close" aria-label="Close"><svg class="icon"><use href="#cross"/></svg></button>
     </div>
     <div id="dialog-body"></div>
+  </dialog>
+  <dialog id="tour" aria-labelledby="tour-title" aria-describedby="tour-copy">
+    <div id="spotlight" aria-hidden="true"></div>
+    <div id="guide">
+      <div class="row">
+        <span id="tour-index"></span>
+        <button id="tour-skip" class="text">Skip tour</button>
+      </div>
+      <div id="tour-tabs" class="tabs" role="tablist" aria-label="Walkthrough topics"></div>
+      <div id="tour-panel" role="tabpanel" aria-live="polite">
+        <h2 id="tour-title"></h2>
+        <p id="tour-copy"></p>
+      </div>
+      <div class="row">
+        <button id="tour-back">Back</button>
+        <button id="tour-next" autofocus>Next</button>
+      </div>
+    </div>
   </dialog>
   <noscript>Enable JavaScript to play, or <a href="report.pdf">read the report</a>.</noscript>
 </body>

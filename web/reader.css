@@ -1,0 +1,55 @@
+@media screen {
+  html { background:var(--paper); scroll-padding-top:80px }
+  body { margin:0; font-size:var(--body); line-height:1.6 }
+  nav { position:sticky; top:0; z-index:1; background:var(--ink); color:var(--paper) }
+  nav div, .resources { width:min(90vw,760px); margin:auto; display:flex; gap:var(--lg); align-items:center }
+  nav a { color:var(--paper); text-decoration:none; padding-block:var(--md); font-size:var(--caption) }
+  nav a:first-child { margin-right:auto; font:750 var(--section)/1.2 var(--book) }
+  nav a:hover { color:var(--lilac) }
+  :focus-visible { outline:var(--focus); outline-offset:var(--xs) }
+  nav :focus-visible { outline-color:var(--lilac) }
+  ::selection { color:var(--ink); background:var(--lilac) }
+  article { padding:var(--xxl) 0; width:min(89vw,700px); margin:auto }
+  article + article { border-top:1px solid var(--line) }
+  header { border:none; margin-bottom:var(--md); padding:0; font-size:var(--caption) }
+  header strong { display:none }
+  h1 { font-size:clamp(2.6rem,8vw,4rem); text-wrap:balance }
+  h2, .cover h2 { font-size:clamp(1.9rem,5vw,2.35rem); text-wrap:balance }
+  h3 { font-size:var(--section); margin-top:var(--xl) }
+  .cover main { font-size:var(--body); line-height:1.6 }
+  .caption, .legend, figcaption { font-size:var(--caption); line-height:1.55 }
+  figure { padding:0; margin:var(--xl) 0 }
+  .table-scroll, .equations { overflow-x:auto; scrollbar-color:var(--muted) var(--faint) }
+  .table-scroll { padding-bottom:var(--sm) }
+  .table-scroll :is(th,td):first-child { position:sticky; left:0 }
+  .table-scroll td:first-child { background:var(--paper) }
+  table, .compact table { font-size:var(--caption); margin-top:var(--md) }
+  th, td, .compact th, .compact td { padding-block:var(--sm) }
+  .equations { margin-block:var(--lg); font-size:var(--body) }
+  .katex-display { min-width:max-content; padding-inline:var(--sm) }
+  .resources { padding-block:var(--lg) var(--xxl); flex-wrap:wrap; justify-content:space-between;
+    border-top:1px solid var(--line); font-size:var(--caption) }
+  #contents { margin:var(--lg) 0 }
+  summary { cursor:pointer; font-weight:650; color:var(--violet); width:fit-content }
+  ol { padding-left:var(--xl) }
+  li a { display:inline-block; padding-block:var(--xs) }
+  .legend { flex-wrap:wrap; gap:var(--sm) var(--md) }
+  .legend em { margin-left:0 }
+  @media (max-width:620px) {
+    nav div { gap:var(--md) }
+    nav a:first-child { font-size:1.3rem }
+    article { padding-block:var(--xl) }
+    .pair { grid-template-columns:1fr; gap:var(--lg) }
+    .illustration svg { width:min(100%,340px); margin:auto }
+    .boards { grid-template-columns:1fr; width:min(100%,320px); margin:auto }
+    .boards svg { margin-top:var(--md) }
+    .chart,.flow { min-width:570px }
+    figure:has(.chart), figure:has(.flow) { overflow-x:auto }
+    .lead { font-size:1.22rem }
+    .legend { font-size:var(--caption) }
+    .equations { font-size:var(--caption) }
+    .table-scroll, .equations, figure:has(.chart), figure:has(.flow) { scrollbar-width:thin }
+    .resources { gap:var(--md) }
+  }
+}
+@media print { nav, #contents, .resources { display:none } }

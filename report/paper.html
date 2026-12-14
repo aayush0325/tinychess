@@ -2,156 +2,63 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="author" content="Aayush Khanna">
-  <title>TinyChess | Chess in a single pass</title>
+  <title>TinyChess v2 | Chess in a single pass</title>
+  <link rel="stylesheet" href="../web/node_modules/katex/dist/katex.min.css">
   <link rel="stylesheet" href="print.css">
+  <script src="../web/node_modules/katex/dist/katex.min.js"></script>
 </head>
 <body>
-<article class="cover">
-  <header><strong>TinyChess</strong><span>Aayush Khanna &nbsp; / &nbsp; 13 December 2026</span></header>
+<article class="cover" data-title="Aayush Khanna · 14 December 2026">
   <main>
     <h1>Chess in a single pass</h1>
-    <p class="lead">Can a million-parameter transformer learn which squares are under attack without being given an attack map?</p>
+    <p class="lead">How much chess can a small transformer learn without searching future positions? Eight policies, 77 million training positions and 1,920 games against Stockfish.</p>
     <div class="pair illustration">
       <div>{{board}}</div>
       <div>
         <h2>White to move</h2>
-        <p>In game 133, Stockfish has just played <b>20…Nd4</b>. White can take the knight. The network sees a better finish.</p>
+        <p>Stockfish has just played <b>20…Nd4</b>. White can take the knight. The original attack-feature model ranks a more decisive move first.</p>
         <dl>{{example}}</dl>
-        <p>The rook on h1 protects h8. The queen moves up the file and delivers mate. The model scored every legal move from the current board in one forward pass.</p>
+        <p>The h1 rook protects the queen on h8. The model gives mate in one forward pass. It never evaluates the board after the move.</p>
       </div>
     </div>
-    <h2>The two models nearly tied</h2>
-    <p>Each learned from the same 40 million Lichess positions. One received explicit attack maps; the other saw only pieces and special-move rights. Both predicted about <b>53% of held-out human moves</b>. In the pieces-only network, a linear readout recovered opponent attacks from layer four with <b>0.998 AUROC</b>.</p>
-    <p>Across 576 games at three Stockfish settings, the policies scored around <b>1,750–1,780</b> on this test’s rating scale. Reinforcement learning produced the highest point estimate, but the experiment could not resolve a strength gain. These are engine-setting estimates, not human ratings.</p>
-    <p>One checkpoint fits in 4.08 MiB and takes about five milliseconds to choose a move on one laptop CPU thread. Training and probing cost $1.92 in Modal usage.</p>
-    <p class="note"><a href="https://tinychess-1m.vercel.app/?study=mate">Open game 133 in your browser</a> to compare all three checkpoints on this position. See the <a href="https://github.com/aayush0325/tinychess">source and match records</a>, <a href="https://huggingface.co/aayush0325/tinychess-1m">model weights</a> or <a href="https://github.com/aayush0325/tinychess/releases/latest/download/TinyChess-demo.zip">offline demo</a>.</p>
+    <h2>Which checkpoint should you play?</h2>
+    <p><b>Medium and RL v2 tied for first</b> at {{points}}/192 points and <b>{{elo}} performance Elo</b> each. Fixed experiment order breaks ties, so Medium is the default. It matched {{leader_top1}} of human moves and solved {{leader_puzzles}} of the puzzle lines. RL v2 did best on puzzles, solving 2,582 of 4,096.</p>
+    <p>On 32 fresh openings, Medium’s lead over the v1 winner was <b>{{confirm_delta}} Elo</b>. The paired 95% interval includes zero. These are estimates against the specified engine settings, not human ratings.</p>
+    <p>Without attack flags, a linear probe recovered attacks at layer four with <b>{{probe_auc}} AUROC</b>. A single first-layer head favored the attacking knight in all 6,788 matched comparisons. <a href="https://tinychess-1m.vercel.app/?study=knights">Remove its messages</a> and see how the move changes (pages 13–15).</p>
+    <p class="note"><a href="https://tinychess-1m.vercel.app/?study=mate">Try the cover position</a> · <a href="https://tinychess-1m.vercel.app/#results">Compare checkpoints</a> · <a href="https://github.com/aayush0325/tinychess">Code and records</a> · <a href="https://huggingface.co/aayush0325/tinychess-1m">Weights</a></p>
   </main>
-  <footer><span>Overview</span><span>1 / 7</span></footer>
 </article>
-<article>
-  <header><strong>TinyChess</strong><span>Architecture and data</span></header>
+
+<article data-title="Data and experimental design">
   <main>
-    <h2>What does the board tell us?</h2>
-    <p>The network has 64 tokens, one per square. When Black moves, the encoder reflects ranks and exchanges colors so that friendly pawns always advance upward. The low four bits encode occupant, castling rights on rooks and a legal en passant target. A second version adds 12 bits indicating which friendly and opposing piece types attack each square, including pinned defenders.</p>
-    <p>Each of six pre-normalized blocks has width 128, four heads and a 384-unit GELU feed-forward layer. In each 32-dimensional head, <b>2D rotary position embeddings</b> rotate 16 query/key dimensions by file and 16 by rank. A learned square embedding preserves absolute location. The two runs share the same 1,062,595-parameter layout, seed, initial weights and shuffled example order.</p>
-    <p>A dot product between source and destination vectors scores moves. Extra keys distinguish knight, bishop and rook promotions. A rules library masks illegal actions. A separate mean-pooled head predicts the eventual result from the mover’s perspective. It does not choose the move.</p>
+    <h2>More positions or more parameters?</h2>
+    <p>We used October 2026 Lichess games with both players rated at least 2000 and a base time of at least 180 seconds [1]. Each row contains a board, the human move and the eventual outcome. Games are split by URL hash before shuffling. We used 77 full million-row training shards and the first 50,000 rows of each validation and test split.</p>
+    <p><b>Matched pair.</b> Both 1.06M models started from the same weights and saw the same 40M positions in the same order. One received explicit attack flags. Each continued on shards 40–76, with a fresh optimizer and the same new permutation. The continuation extends the data and changes the schedule together.</p>
+    <p><b>Scale comparison.</b> Medium trained from scratch in one pass through 77M positions. It has more layers and channels, attack features, a different learning rate, and no optimizer restart. We cannot attribute the entire difference to model size.</p>
     <figure id="learning">
-    <h3>Validation accuracy during training</h3>
-    <div class="legend"><span class="pieces">Pieces only</span><span class="attacks">Attack features</span><em>Top-1 %, by positions processed</em></div>
-    {{learning}}
+      <h3>Validation move accuracy during training</h3>
+      <div class="legend"><span class="pieces">Pieces</span><span class="attacks">Attacks</span><span class="medium">Medium</span><em>Top 1 (%) by positions seen</em></div>
+      {{learning}}
+      <figcaption>Each dot is a recorded validation. The two smaller models briefly lose accuracy when the learning rate rises again at 40M. The horizontal axis counts individual training examples, including recurring positions.</figcaption>
     </figure>
-    <p class="caption">The early advantage from attack flags narrowed. At 40M positions the pieces-only model led by 0.14 percentage points on validation top 1. Attack features had the lower validation log loss, the selection criterion for RL.</p>
-    <h3>Game-disjoint test results</h3>
-    {{policy}}
-    <p class="caption">50,000 test positions. Top 1 and top 3 measure the played move, NLL is mean policy negative log likelihood in nats, and W/D/L is outcome accuracy. Uniform legal play gives 6.05% expected top 1.</p>
-    <p>The source is the October 2026 Lichess 2000+ release [1]. Games were split by URL hash before shuffling. Common openings still recur. We filtered out 10,085 test rows whose canonical boards matched a training board using a 64-bit fingerprint. Accuracy held up on the <b>39,915 remaining rows</b>. These are unseen board configurations, not necessarily unseen tactical patterns.</p>
+    <h3>Does it work on unseen boards?</h3>
+    <p>Even disjoint games can repeat positions. For all eight models we excluded every test row whose canonical board fingerprint occurred in any of the 77 training shards. This left <b>{{novel}} rows</b>. We count rows, not unique games or unique boards.</p>
+    <div class="equations">h(s)=\left(\sum_{i=0}^{63} c_i\,o_i\right)\bmod 2^{64}</div>
+    <p class="caption">Here c is a fixed vector of random integers (seed 142) and o encodes the occupant and special rights. Attack flags are deterministic given the board. Collisions can exclude extra rows. This test does not rule out related openings or familiar motifs.</p>
   </main>
-  <footer><span>Controlled comparison</span><span>2 / 7</span></footer>
 </article>
-<article>
-  <header><strong>TinyChess</strong><span>Representation analysis</span></header>
+
+<article data-title="Architecture">
   <main>
-    <h2>Where do attacks become readable?</h2>
-    <p>Freeze the transformer. From one square’s hidden vector, predict whether any opposing piece attacks that square. The same linear readout applies to every square in a layer. No legal moves or attack labels enter the pieces-only network before the readout.</p>
-    <figure id="probes">
-    <div class="legend"><span class="pieces">Pieces only</span><span class="attacks">Attack features</span><span class="control">Untrained, pieces only</span><em>AUROC</em></div>
-    {{probe}}
-    </figure>
-    <p class="caption">Separate ridge regressions (λ = 10, unpenalized intercept) fit on all squares of 8,192 train boards. Evaluation: 4,096 unseen boards, 262,144 squares, 49.8% positive. A tied positive/negative pair earns half credit.</p>
-    <p>Even before attention, piece identity and location make some squares more likely to be attacked. The untrained network reaches 0.824 at layer four. After training, the pieces-only readout rises from 0.783 at input to <b>0.998 at layer four</b>. The attack-feature model starts near 1.0 because the answer is encoded in its inputs. Decodability alone cannot tell us how the policy uses the information.</p>
-    <h3>What happens if a head goes silent?</h3>
-    <div class="pair">
-      <div>
-        {{heads}}
-        <p class="caption">Pieces only. Increase in move NLL after muting one head, in nats. Darker cells indicate larger effects.</p>
-      </div>
-      <div>
-        <p>We zeroed each head’s output before its block’s mixing projection, one at a time, on the same 4,096 boards. <b>Layer 1, head 1</b> caused the largest loss increase: +0.726 nats. With attack inputs, the largest change was +0.180, at layer 3, head 3.</p>
-        <p>Removing all attack flags from the trained attack model at inference reduced novel-board accuracy from 52.8% to 25.5%. It relies on that input despite its sibling’s success without it.</p>
-      </div>
-    </div>
-    <p class="note">Attention is not a move probability. In the cover position, layer six’s mean attention from h4 to h7 is {{a7}}, more than the {{a8}} sent to h8. Yet Qh8# wins the move ranking. Use Inspect → Head → Mute this head for a direct intervention.</p>
-  </main>
-  <footer><span>Frozen probes and interventions</span><span>3 / 7</span></footer>
-</article>
-<article>
-  <header><strong>TinyChess</strong><span>Reinforcement learning</span></header>
-  <main>
-    <h2>Can engine feedback improve play?</h2>
-    <p>The attack-feature policy was fine-tuned as a <b>one-step contextual bandit</b>. At each of 98,304 training positions (plies 12–99), the current policy sampled four legal moves with replacement. Stockfish 14.1 evaluated each distinct resulting board at 2,048 nodes from the original mover’s perspective. It supplied rewards, never a list of target moves.</p>
-    <div class="equations">
-      <p>Reward &nbsp; r<sub>i</sub> = tanh(centipawns<sub>i</sub> / 350)</p>
-      <p>Advantage &nbsp; A<sub>i</sub> = r<sub>i</sub> − mean of the three other rewards</p>
-      <p>Loss &nbsp; = −mean[A<sub>i</sub> log π(a<sub>i</sub> | s)] + 0.12 KL(π ‖ π<sub>supervised</sub>)</p>
-    </div>
-    <p>Terminal wins and losses score ±1, draws zero. The leave-one-out baseline compares moves within one position. The KL penalty anchors the policy to its supervised parent. Training used 512 AdamW updates of 192 boards at a learning rate of 0.000025. The final policy was evaluated without engine assistance. It has no self-play or multi-turn credit assignment.</p>
-    <h3>Independent check on greedy decisions</h3>
-    <p>On 1,024 held-out, nonforced positions from the same ply range, the greedy RL move differed from its parent 97 times. A separate Stockfish 17.1 audit at 10,000 nodes preferred 44 changes, disliked 52 and tied one. The mean reward change over all boards was <b>+0.0011</b> (95% position bootstrap: −0.0043 to +0.0072). This compares two chosen moves, not regret against an optimal move.</p>
-    <div class="pair illustration miss">
-      <div>{{miss}}</div>
-      <div>
-        <h3>A missed mate</h3>
-        <p>In this held-out position, White has <b>25.Qa8#</b>. The supervised policy gave that move 71.7%. After RL its probability fell to 28.8%, behind Qxf5 at 53.0%.</p>
-        <p>Among 112 test positions where the human delivered mate, the parent found a mating move in 95 and RL in 90. This small, human-selected subset is diagnostic, not a general puzzle rating.</p>
-        <p class="caption"><a href="https://tinychess-1m.vercel.app/?study=miss">Study the missed mate after RL</a>. Switch checkpoints to compare this position.</p>
-      </div>
-    </div>
-  </main>
-  <footer><span>One-step policy gradients</span><span>4 / 7</span></footer>
-</article>
-<article>
-  <header><strong>TinyChess</strong><span>Playing strength</span></header>
-  <main>
-    <h2>576 games against Stockfish</h2>
-    <p>We fixed 32 distinct, six-ply opening lines, ranging from the Sicilian to the Queen’s Gambit. Each model played both sides of every line against each of three <b>Stockfish 17.1 UCI_Elo settings</b>. Every model turn used a single greedy policy call. No opening book was used beyond the six prescribed plies.</p>
-    <h3>Results by engine setting</h3>
-    {{ratings}}
-    <p class="caption">Wins / draws / losses from the model’s perspective, 64 games per setting. Stockfish: UCI_LimitStrength on, one thread, 16 MiB hash and 10,000 nodes per move. All games finished within the 400-ply cap.</p>
-    <h3>Estimating performance</h3>
-    <p>A win earns one point and a draw earns half. For each model we solved for the rating R that makes the total expected score match the observed points across the three opponent settings r.</p>
-    <div class="equations"><p>Expected points per game = 1 / (1 + 10<sup>(r − R) / 400</sup>)</p></div>
-    <p>We resampled whole openings 10,000 times, keeping their colors, opponents and checkpoint results together. The paired RL difference was <b>+28 Elo</b>, with a 95% interval of <b>−65 to +118</b>. The pieces-only difference was +6, with an interval of −86 to +95. These runs cannot reliably rank the three policies.</p>
-    <h3>More draws explain the highest score</h3>
-    <p>Against the 1900 setting, the RL model won four fewer games than its parent, yet scored 5.5 more points. Its draws rose from 6 to 25. Fourteen of those 25 draws came by threefold repetition. The policy does not observe repetition history. The game harness declares a draw on the third occurrence or after 50 moves without a capture or pawn move, in addition to automatic endings.</p>
-    <p class="note"><b>What the number means.</b> The estimate is a performance index against a weakened engine at a fixed node budget. UCI_Elo is a requested setting, not an independent measurement of playing strength here. The intervals reflect opening variation; they omit calibration error, training-seed variation and human opponent behavior. Do not report these results as FIDE or Lichess ratings.</p>
-    <p class="caption">Audit trail: all games are available in the demo’s Games menu and in results/arena/*.pgn. The engine randomizes weakened play, so a new run can differ.</p>
-  </main>
-  <footer><span>Color-reversed matches</span><span>5 / 7</span></footer>
-</article>
-<article>
-  <header><strong>TinyChess</strong><span>Engineering and reproducibility</span></header>
-  <main>
-    <h2>From H100 to a laptop</h2>
-    <p>Both supervised models trained on Modal, one H100 each. A C++ preprocessor generated square features and legal actions. Compact signed 16-bit rows kept the entire training pool resident on each GPU. Fixed-shape CUDA graphs replayed the forward and backward passes in mixed bfloat16 precision.</p>
-    <p>Each model saw 40,000 batches of 1,000 rows, without replacement, using seed 42. AdamW used β = (0.9, 0.98), weight decay 0.05 and gradient clipping at 1.0. The learning rate warmed up over 1,000 steps to 0.0015 and cosine-decayed to 0.00015. Loss was legal-move cross-entropy plus 0.25 times outcome cross-entropy. Both validation NLL minima occurred at the final step.</p>
-    <p>The supervised loops took 684 and 686 seconds, about 58,000 boards per second per GPU. The RL loop took 142 seconds on an L4 with ten CPU engine workers. Modal reported <b>$1.92</b> across preparation, training, setup attempts and probe apps. This is metered app usage, before credits, excluding local electricity and bandwidth.</p>
-    <h3>Single-thread CPU inference</h3>
-    {{latency}}
-    <p class="caption">Ryzen 7 7435HS, PyTorch 2.9.1 CPU. Per checkpoint: 20 warmup positions and 500 timed calls, batch one, including encoding, legal filtering and ranking. Each FP32 checkpoint occupies 4.08 MiB.</p>
-    <p>The browser uses a freestanding C implementation compiled to WebAssembly SIMD. The same weights drive playback, interactive moves, 24 attention maps and head muting. Parity tests compare legal-move probabilities, outcomes and attention rows against PyTorch on both colors and special moves. Browser timing covers only the neural pass.</p>
-    <h3>Sources and scope</h3>
-    <p class="caption">[1] N. Atanelishvili, <a href="https://huggingface.co/datasets/nikaata007/chessnet-lichess-2000plus">Chessnet Lichess 2000+ positions</a>, revision ecba752c, CC0. Data from the <a href="https://database.lichess.org/">Lichess open database</a>. Both players rated ≥2000, base time ≥180 seconds. Results include time forfeits; the outcome head is not a centipawn evaluator.</p>
-    <p class="caption">[2] A. Ruoss et al., <a href="https://arxiv.org/abs/2402.04494">Amortized Planning with Large-Scale Transformers: A Case Study on Chess</a> (2024). Inspiration for search-free play. This study imitates human moves and is not a reproduction of ChessBench’s action-value distillation.</p>
-    <p class="caption">[3] <a href="https://official-stockfish.github.io/docs/stockfish-wiki/UCI-%26-Commands.html">Stockfish UCI options</a>. Rules and diagrams: python-chess and Cburnett. See the project README for pinned inputs, training commands, test scripts and artifact paths.</p>
-  </main>
-  <footer><span>Runtime and references</span><span>6 / 7</span></footer>
-</article>
-<article class="appendix">
-  <header><strong>TinyChess</strong><span>Visual appendix</span></header>
-  <main>
-    <h2>From a position to a prediction</h2>
+    <h2>One token per square</h2>
+    <p>Index a square by its file f and rank r, both counted from zero: i = 8r + f. When Black moves, replace r by 7 − r and swap colors. Both sides then see their pawns advance toward rank eight. The model receives no clock, rating, halfmove counter or repetition history.</p>
     <figure id="architecture">
-      <h3>One pass through the attack-feature model</h3>
+      <h3>Inside the original attack-feature checkpoint</h3>
       <svg class="flow" viewBox="0 0 665 190" role="img" aria-label="Square encoding feeds six transformer blocks and splits into policy and outcome heads.">
-        <defs>
-          <marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-            <path d="M0 0L10 5 0 10Z"/>
-          </marker>
-        </defs>
-        <path class="connector" d="M160 95H191"/>
-        <path class="connector" d="M410 95H429V44H447"/>
-        <path class="connector" d="M410 95H429V146H447"/>
+        <defs><marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5 0 10Z"/></marker></defs>
+        <path class="connector" d="M160 95H191M410 95H429V44H447M410 95H429V146H447"/>
         <rect x="0" y="18" width="160" height="154" rx="6"/>
         <text x="80" y="45" class="label">64 squares</text>
         <text x="80" y="70">16 occupant codes</text>
@@ -175,26 +82,323 @@
         <text x="557" y="148">Mean pool → win / draw / loss</text>
         <text x="557" y="171" class="prediction">{{wdl}}</text>
       </svg>
-      <figcaption>Game 133, White to move. The policy scores source and destination pairs. The outcome head estimates the human game result independently of the move ranking.</figcaption>
+      <figcaption>Game 133, White to move. Medium uses eight blocks of width 192, six heads of width 32 and a 576-unit feed-forward layer. Both sizes share the same move vocabulary.</figcaption>
     </figure>
+    <h3>What goes into a token?</h3>
+    <p>Each square has one of 16 codes: empty, 12 colored pieces, two kinds of rook with castling rights, or a legal en passant target. Twelve binary features say whether a piece of each type and color attacks the square geometrically. Pinned defenders count. The pieces-only variant sets all 12 flags to zero.</p>
+    <div class="equations">x_i^{(0)} = W_{\rm in}[\operatorname{onehot}(o_i);a_i]+b_{\rm in}+e_i,\quad x_i^{(0)}\in\mathbb R^d</div>
+    <p>The semicolon concatenates the 16 indicators and 12 flags. The learned vector e encodes absolute square identity. Because both variants keep the same input layer, the flag ablation preserves parameter count, including the unused columns.</p>
+    <h3>Count the parameters yourself</h3>
+    <div class="equations">P(d,L)=L(10d^2+12d)+d^2+419d+323</div>
+    <p>One block has 4d² attention weights, 6d² MLP weights and 12d biases and normalization parameters. The rest covers input, squares, final normalization and the output heads. Plugging in (128, 6) gives <b>1,062,595</b>; (192, 8) gives <b>3,085,187</b>.</p>
+  </main>
+</article>
+
+<article data-title="Study guide · The transformer block">
+  <main>
+    <h2>How does a square see a diagonal?</h2>
+    <p>For each layer, start with one d-dimensional vector x per square. Normalize its channels, then project to query q, key k and value v for each head. Each vector has 32 entries. In the formulas below, affine projections include their biases.</p>
+    <div class="equations">\begin{aligned}
+      \operatorname{LN}(x)&=\gamma\odot\frac{x-\mu}{\sqrt{\sigma^2+10^{-5}}}+\beta\\
+      \mu&=\tfrac1d\sum_j x_j,\qquad \sigma^2=\tfrac1d\sum_j(x_j-\mu)^2
+    \end{aligned}</div>
+    <h3>Rotate queries and keys in two dimensions</h3>
+    <p>Each head has 16 pairs of channels. Rotate eight pairs by the file coordinate and the other eight by rank. For axis coordinate u and frequency index t = 0,…,7, apply the matrix below to each pair. Leave the values unrotated.</p>
+    <div class="equations">\theta_{u,t}=u\,100^{-t/8},\qquad R(\theta)=
+      \begin{bmatrix}\cos\theta &amp; -\sin\theta\\ \sin\theta &amp; \cos\theta\end{bmatrix}</div>
+    <p>Let Rᵢ be the block-diagonal rotation for square i. The dot product sees a relative displacement because RᵢᵀRⱼ rotates by the difference of the angles. For example, a1→c2 and b4→d5 both have displacement (+2,+1). Their relative rotations match. Their token vectors can still differ.</p>
+    <h3>Turn scores into messages</h3>
+    <div class="equations">\begin{aligned}
+      s_{ij}&=\frac{(R_iq_i)^\top (R_j k_j)}{\sqrt{32}},\qquad
+      \alpha_{ij}=\frac{\exp s_{ij}}{\sum_{m=0}^{63}\exp s_{im}}\\
+      z_i^h&=\sum_{j=0}^{63}\alpha_{ij}^h v_j^h,\qquad
+      u_i=x_i+W_O[z_i^1;\ldots;z_i^H]\\
+      x_i'&=u_i+W_2\,\operatorname{GELU}(W_1\operatorname{LN}(u_i))
+    \end{aligned}</div>
+    <p>The head index is h; H is 4 or 6. Each row of α sums to one, including empty squares. The projection mixes the head messages. The MLP expands to 3d channels, applies GELU(a) = aΦ(a) elementwise, and contracts to d. Φ is the standard normal cumulative distribution. The two additions preserve a direct path for earlier features.</p>
+    <p class="note"><b>Check your intuition.</b> If two keys have scores 2 and 1, their attention ratio is e ≈ 2.72, whatever the other 62 scores are. Equal weights need not have equal effects: the values being transmitted can differ.</p>
+  </main>
+</article>
+
+<article data-title="Study guide · Policy and outcome">
+  <main>
+    <h2>How do 64 vectors become a move?</h2>
+    <p>Apply a final layer normalization. A shared projection maps each square to a 64-dimensional source vector u and destination vector v. Each promotion square gets three extra destination vectors for knight, bishop and rook. A queen promotion uses the ordinary destination. That gives 64 × (64 + 24) = 5,632 logits.</p>
+    <div class="equations">\ell_{ij}=\frac{u_i^\top v_j}{\sqrt{64}},\qquad
+      \pi(a\mid s)=\frac{\exp(\ell_a-m)}{\sum_{b\in\mathcal L(s)}\exp(\ell_b-m)},\quad a\in\mathcal L(s)</div>
+    <p>Here s is the position, a a move and ℒ(s) the legal list supplied by chess rules. Subtract the maximum legal logit m for numerical stability. Illegal moves have probability zero. Greedy play selects the legal argmax. Legality is supplied, not discovered by the transformer.</p>
+    <p class="note"><b>Worked example.</b> Suppose three legal moves have logits 2, 1 and 0. After subtracting 2 their exponentials are 1, 0.368 and 0.135, so their probabilities are 0.665, 0.245 and 0.090. If the human played the second move, top-1 credit is zero, top-3 credit is one, and move loss is −ln(0.245) ≈ 1.41 nats.</p>
+    <h3>Predicting the human result</h3>
+    <p>For final normalized square states hᵢ, average over the board and apply a separate classifier. The target y is the recorded win, draw or loss from the side to move. The training set includes time forfeits.</p>
+    <div class="equations">\bar h=\tfrac{1}{64}\sum_i h_i,\qquad
+      q=\operatorname{softmax}(W_4\operatorname{GELU}(W_3\bar h))</div>
+    <p>The expected score under this distribution is q<sub>win</sub> + ½q<sub>draw</sub>. It estimates the human outcome from the current position, not optimal play, the value of a proposed move or the result of a TinyChess game. The policy never consults q to rank candidates.</p>
+    <p><b>On the cover board:</b> Attacks 40M predicts win / draw / loss of {{wdl}}. Its expected score is {{expected}}. The board contains a forced win in one, but the human outcome classifier still assigns other results some probability.</p>
+    <h3>Training both heads</h3>
+    <div class="equations">\mathcal L_{\rm SL}=-\tfrac1B\sum_{b=1}^B
+      [\ln\pi(a_b^{\rm human}\mid s_b)+0.25\ln q_b(y_b)]</div>
+    <p>B is the batch size. For each example, the derivative of move loss with respect to a legal logit is its predicted probability minus the one-hot target. A confident mistake therefore gets a larger correction. Both losses update the shared transformer.</p>
+  </main>
+</article>
+
+<article data-title="Optimization and held-out results">
+  <main>
+    <h2>What did another 37M examples buy?</h2>
+    <p>Validation top 1 rose from 52.96% to 53.54% for Pieces and from 52.81% to 53.67% for Attacks. Supervised checkpoints were selected by lowest validation move loss. The best v2 supervised checkpoint, <b>{{parent}}</b>, became the starting point for distillation. Tournament outcomes were not used for fitting.</p>
+    <div class="compact">{{policy}}</div>
+    <p class="caption">50,000 held-out rows. Top k = fraction with the human move among k highest legal scores. NLL is mean −ln π of that move, in nats. Novel means the common {{novel}}-row subset. W/D/L is three-class accuracy. Uniform legal play averages 1 / |ℒ(s)|, or 6.05% here.</p>
+    <h3>The update rule</h3>
+    <p>Supervised runs used AdamW with β₁ = 0.9, β₂ = 0.98, ε = 10⁻⁸, decay λ = 0.05 and batch size 1,000. Clip the full gradient vector g to norm 1. Starting with zero moments, apply the following operations elementwise at update t:</p>
+    <div class="equations">\begin{aligned}
+      g'&=g/\max(1,\lVert g\rVert_2)\\
+      m_t&amp;=\beta_1m_{t-1}+(1-\beta_1)g',\qquad v_t=\beta_2v_{t-1}+(1-\beta_2)(g')^2\\
+      \hat m_t&amp;=m_t/(1-\beta_1^t),\qquad \hat v_t=v_t/(1-\beta_2^t)\\
+      w_t&amp;=(1-\eta_t\lambda)w_{t-1}-\eta_t\hat m_t/(\sqrt{\hat v_t}+\epsilon)
+    \end{aligned}</div>
+    <p>For T updates, warm up over 1,000 steps and cosine-decay to one tenth of peak. The 40M pair used seed 42 and peak 0.0015. The 37M continuations and Medium used seed 44 and peaks 0.00045 and 0.00115 respectively.</p>
+    <div class="equations">\eta_t=\eta_{\rm peak}\min(1,t/1000)
+      \left[0.55+0.45\cos\left(\pi\frac{\max(0,t-1000)}{T-1000}\right)\right]</div>
+  </main>
+</article>
+
+<article data-title="Stockfish distillation and reinforcement learning">
+  <main>
+    <h2>Two ways to learn from an engine</h2>
+    <h3>1. Imitate a specific move</h3>
+    <p>Stockfish 15.1 searched 6,144 nodes on each of 491,520 nonforced training boards (plies 8–119). The engine and human chose the same move 42.46% of the time. We reserved 20,480 rows for teacher-label validation and prepared two permutations of the other 471,040. The underlying boards were already available during supervised training.</p>
+    <div class="equations">\begin{aligned}
+      D_{\rm KL}(\pi\|\rho)&amp;=\sum_{a\in\mathcal L(s)}\pi(a\mid s)\ln\frac{\pi(a\mid s)}{\rho(a\mid s)}\\
+      \mathcal L_{\rm student}&amp;=\mathbb E[-0.7\ln\pi(a_{\rm SF})-0.3\ln\pi(a_{\rm human})+0.2D_{\rm KL}(\pi\|\rho)]
+    \end{aligned}</div>
+    <p>ρ is the frozen parent policy. For different targets, 70% of the cross-entropy weight goes to the engine move and 30% to the human move. If they agree, that move gets the whole weight. This is hard-label distillation: no teacher probability distribution is available.</p>
+    <p>The time cap stopped training at 1,507 of 1,840 planned updates (batch 512, learning rate 0.00008). Teacher agreement changed from {{teacher_initial}} to <b>{{teacher_final}}</b>. At the selected update, {{teacher_step}}, teacher NLL fell from {{teacher_before}} to {{teacher_nll}}. We selected the lowest teacher NLL among evaluations.</p>
+    <p><b>Worked example.</b> Suppose the student assigns 0.5 to the engine move and 0.2 to a different human move. With KL of 0.06 nats, this example contributes −0.7 ln(0.5) − 0.3 ln(0.2) + 0.2 × 0.06 ≈ 0.980 nats. The KL term penalizes moving probability away from the frozen parent across the entire legal list.</p>
+    <h3>2. Reward moves sampled by the policy</h3>
+    <p>RL v2 starts from the selected student. At each board sample four moves with replacement from the current policy. Evaluate each distinct resulting board with {{rl_engine}} at 4,096 nodes, always from the original mover’s perspective. Wins, draws and losses score +1, 0 and −1 at terminal positions. Otherwise use:</p>
+    <div class="equations">r_i=\tanh(\mathrm{cp}_i/350),\qquad
+      A_i=r_i-\frac{1}{K-1}\sum_{j\ne i}r_j=\frac{K}{K-1}(r_i-\bar r)</div>
+    <p>With K = 4, each sample’s baseline is the mean of the other three rewards. Duplicates count separately. The difference measures which moves worked better on the same board. A forced position with identical rewards gives zero advantage.</p>
+    <p class="note"><b>Try it.</b> For rewards (1, 0, −1, 1), the mean is 0.25. The first move’s advantage is 1; the third’s is −5/3. The four advantages sum to zero, but their log-probability gradients can differ.</p>
+  </main>
+</article>
+
+<article data-title="Study guide · One-step policy gradients">
+  <main>
+    <h2>What does the reward optimize?</h2>
+    <p>For a fixed board, the expected return is the probability-weighted reward of a sampled move. Differentiating with respect to the model weights θ gives the score-function identity:</p>
+    <div class="equations">\begin{aligned}
+      J(\theta)&amp;=\sum_a\pi_\theta(a\mid s)\,r(a,s)\\
+      \nabla_\theta J&amp;=\sum_a\pi_\theta(a\mid s)\,r(a,s)\nabla_\theta\ln\pi_\theta(a\mid s)\\
+      &amp;=\mathbb E_{\pi_\theta}[(r-b)\nabla_\theta\ln\pi_\theta(a\mid s)]
+    \end{aligned}</div>
+    <p>Why subtract a baseline b? If it is independent of the sampled action given s, its expected gradient contribution is b∇Σπ = b∇1 = 0. Leaving sample i out of its own baseline gives this property for independent draws with fixed rewards. Finite engine searches and reused hash tables can introduce additional noise.</p>
+    <h3>The two objectives</h3>
+    <div class="equations">\begin{aligned}
+      \mathcal L_{\rm PG}&amp;=-\frac{1}{BK}\sum_{b,i}\operatorname{stopgrad}(A_{bi})\ln\pi_\theta(a_{bi}\mid s_b)\\
+      \mathcal L_{\rm v1}&amp;=\mathcal L_{\rm PG}+0.12\,\overline{D_{\rm KL}}(\pi_\theta\|\pi_{\rm attacks40})\\
+      \mathcal L_{\rm v2}&amp;=\mathcal L_{\rm PG}+0.24\,\overline{D_{\rm KL}}(\pi_\theta\|\pi_{\rm student})
+                         +0.08\,\mathcal L_{\rm replay}
+    \end{aligned}</div>
+    <p>The bar averages over boards. Replay is mean negative log probability of the teacher move on a separate random batch of training labels, excluding the 20,480 dev labels. Only policy terms receive gradients. The shared trunk can still change the outcome predictions.</p>
+    <p><b>v1:</b> Stockfish 14.1 at 2,048 nodes, 512 updates at 0.000025, 98,304 boards. <b>v2:</b> {{rl_steps}} updates at 0.000015, {{rl_positions}} boards and {{rl_samples}} sampled actions. Both use 192 boards per step from plies 12–99, norm clipping at 1 and AdamW. Final-window v2 mean KL was {{rl_kl}} nats.</p>
+    <p class="note"><b>Scope.</b> Each training decision starts from a recorded human position. There is no self-play rollout, discount factor or multi-turn credit assignment. Search supplies training feedback. At play time the model simply selects its highest-probability legal move.</p>
+    <h3>What changed in the student?</h3>
+    <p>RL v2 improved agreement with the held-out teacher moves from 49.25% to 49.81%, while teacher NLL rose from 1.520 to 1.543 nats. These metrics can disagree. Swapping first and second in a close decision earns a whole point of accuracy. Making a wrong prediction more confident increases log loss even if the top choice stays the same.</p>
+  </main>
+</article>
+
+<article data-title="Tournament · Main panel">
+  <main>
+    <h2>1,536 games to select a checkpoint</h2>
+    <p>Each model played both colors of 32 six-ply opening lines against Stockfish 17.1 at three UCI_Elo settings. The engine used strength limiting, one thread, a 16 MiB hash and 10,000 nodes per move. The network played greedily from move four. Scores below are wins / draws / losses from its perspective.</p>
+    <div class="compact">{{ratings}}</div>
+    <figure id="strength">
+      <h3>Performance on the fixed engine protocol</h3>
+      {{intervals}}
+      <figcaption>Each dot fits the total score over 192 games. Lines give 95% opening-bootstrap intervals. The rating axis is calibrated to engine settings, not to FIDE or Lichess players.</figcaption>
+    </figure>
+    <p>{{leader}} scored {{win}} wins, {{draw}} draws and {{loss}} losses. {{runner}} won five fewer games, but drew ten more. Both scored {{points}} points. RL v2 minus Medium: <b>{{tie_delta}} Elo</b>. The fixed ordering favors Medium in a tie. Selecting the best observed score can overstate strength, so we reserved a second panel.</p>
+    <p class="caption">The harness checks automatic endings and declares a draw on the third occurrence or after 50 moves without a pawn move or capture. A 400-ply cutoff would invalidate the estimate; every game finished. <a href="https://tinychess-1m.vercel.app/#results">Replay the games</a> from the Games menu.</p>
+  </main>
+</article>
+
+<article data-title="Tournament · Confirmation and uncertainty">
+  <main>
+    <h2>Does the lead survive new openings?</h2>
+    <p>We locked <a href="https://github.com/aayush0325/tinychess/commit/1a42379">32 additional opening lines</a> before the v2 leader was known. No six-ply end position repeats across the two panels. We kept both policies and every engine setting fixed. These 384 games were excluded from model selection.</p>
+    {{confirmation}}
+    <p class="note"><b>{{leader}} minus RL v1.</b> Main panel: {{v1_delta}} Elo. Confirmation: <b>{{confirm_delta}} Elo</b>. The lead shrank, and the second interval includes zero. The new openings leave the direction of the difference unresolved.</p>
+    <h3>From games to a number</h3>
+    <p>A win scores one, a draw half and a loss zero. Given opponent settings rᵢ, solve the monotone equation below for R by bisection. The expected score is ½ against an equal rating. With a single opponent setting r and score fraction p, the inverse has a closed form.</p>
+    <div class="equations">\sum_{i=1}^N\frac{1}{1+10^{(r_i-R)/400}}=W+\tfrac12D,\qquad
+      R_{\rm single}=r+400\log_{10}\frac{p}{1-p}</div>
+    <p><b>Example.</b> A 75% score against a single 1600 setting implies 1600 + 400 log₁₀(3) ≈ 1791. With three settings, averaging their ratings first gives a different answer. The fitted curve is nonlinear.</p>
+    <h3>Pair the games before subtracting</h3>
+    <p>For each of 10,000 draws, sample 32 opening indices with replacement. Keep both colors and all three levels together. Reuse those indices for both models, refit the two ratings, and subtract. Take the 2.5th and 97.5th percentiles of those differences.</p>
+    <div class="compact">
+      <table><thead><tr><th>Main-panel comparison</th><th>Δ Elo [paired 95% interval]</th></tr></thead>
+        <tbody>
+          <tr><td>Pieces 77M − Pieces 40M</td><td>{{continuation}}</td></tr>
+          <tr><td>Medium − Attacks 77M</td><td>{{medium_delta}}</td></tr>
+          <tr><td>Student − {{parent}}</td><td>{{distill_delta}}</td></tr>
+          <tr><td>RL v2 − Student</td><td>{{rl_delta}}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">An interval spanning zero leaves the direction unresolved. These exploratory intervals do not adjust for multiple comparisons, training seeds or engine calibration. Openings are curated and related; weakened engine play is stochastic.</p>
+  </main>
+</article>
+
+<article data-title="Tactics · Recorded continuations">
+  <main>
+    <h2>Finding a move vs. finishing a line</h2>
+    <p>We took the first 4,096 puzzles from the first Lichess shard [2]. Apply the opponent’s blunder, take the model’s top legal move and supply the recorded reply. Accept any alternative that immediately checkmates.</p>
+    <figure id="tactics" class="compact">
+      <h3>What fraction of the puzzles did each model solve?</h3>
+      {{tactics}}
+      <figcaption>First measures the initial decision. Line requires every solver move. Theme columns also require the full line. M1, M2, M3: mates in one (635), two (584), three (124). Fork: 531; pin: 226; skewer: 86. Tags can overlap.</figcaption>
+    </figure>
+    <div class="pair illustration miss">
+      <div>{{puzzle}}</div>
+      <div>
+        <h3>Black to move</h3>
+        <p><a href="https://tinychess-1m.vercel.app/?puzzle=000Zo">Try puzzle 000Zo</a> before reading on. Black can mate in two. The rook on e8 can reach the first rank, and the b5 bishop defends f1.</p>
+        <p><b>Solution:</b> {{solution}}.</p>
+        <p>{{leader}} ranks <b>{{pick}}</b> first. A fresh forward pass chooses the second move.</p>
+      </div>
+    </div>
+    <div class="equations">\mathrm{LineAcc}=\frac1N\sum_{p=1}^N\prod_{t=1}^{T_p}
+      \mathbf 1[\text{accepted solver move at turn }t]</div>
+    <p>For N puzzles, multiply the success indicators over Tₚ solver turns, stopping on failure or mate. Only one defense is tested, so other winning lines can score zero. We never trained on the puzzle dataset. Overlap with the human game corpus is possible.</p>
+  </main>
+</article>
+
+<article data-title="Independent engine audit">
+  <main>
+    <h2>Did the chosen moves get better?</h2>
+    <p>On 1,024 nonforced test positions (plies 12–99), full-strength Stockfish 17.1 chose a reference and evaluated each distinct resulting board from the mover’s perspective. Each search used 10,000 nodes and a fresh hash table.</p>
+    <div class="equations">C(a)=\operatorname{clip}(\mathrm{cp}(a),-1000,1000),\qquad
+      g=\max(0,C(a_{\rm SF})-C(a_{\rm model}))</div>
+    <div class="compact">{{audit}}</div>
+    <p class="caption">Same move: agreement with Stockfish. Gap: mean g. ≥200 cp: count of large gaps. Mate: separate 112 test rows on which the human mated; any immediate mate counts. ² Mean change in tanh reward relative to RL v1. The clipped gap is a finite-search diagnostic, not exact regret.</p>
+    <p><b>Distillation helped here.</b> Compared with Medium, the student changed 147 moves: 95 better, 49 worse, three tied. Mean reward rose by 0.01419 [0.00731, 0.02206]. Large gaps fell from 61 to 44. Yet the student scored fewer points in full games.</p>
+    <h3>What RL changed</h3>
+    <p>RL v2 changed {{rl_changes}} moves from the student: {{rl_better}} better and {{rl_worse}} worse. Mean reward change across all positions: <b>{{rl_reward}}</b> (95% interval, 5,000 position resamples). Rows from the same game may be dependent.</p>
+    <div class="pair illustration miss">
+      <div>{{miss}}</div>
+      <div>
+        <h3>A missed mate after v1 RL</h3>
+        <p>White has <b>25.Qa8#</b>. Attacks 40M gave it 71.7%. RL v1 reduced that to 28.8% and preferred Qxf5 at 53.0%.</p>
+        <p>The first RL run changed 97 moves in the audit. Forty-four improved, 52 worsened and one tied. Mean reward change: +0.00115 [−0.00434, +0.00718].</p>
+        <p><a href="https://tinychess-1m.vercel.app/?study=miss">Inspect this position</a> and switch checkpoints without moving a piece.</p>
+      </div>
+    </div>
+  </main>
+</article>
+
+<article data-title="Representations · Linear probes">
+  <main>
+    <h2>When do attacks become readable?</h2>
+    <p>Freeze each transformer. For every layer, including the input, ask whether one square’s vector predicts an opposing attack on that square. Fit one linear readout shared by all squares. A separate readout predicts absolute pins, restricted to friendly non-king pieces.</p>
+    <figure id="probes">
+      <div class="legend"><span class="pieces">Pieces 77M</span><span class="attacks">Attacks 77M</span><span class="control">Untrained, pieces only</span><em>Attack AUROC</em></div>
+      {{probe}}
+      <figcaption>Train: 8,192 boards. Test: first 4,096 novel boards, 262,144 square labels. Attacks are already encoded for Attacks 77M. For Pieces 77M, layer four reaches {{probe_auc}} versus {{control_auc}} at the same depth in the untrained model.</figcaption>
+    </figure>
+    <h3>Deriving the probe</h3>
+    <p>Stack square states as rows of X and append a column of ones. Let y hold binary targets. Use P = diag(1,…,1,0) so the intercept escapes regularization. Set the derivative of the squared loss plus the ridge penalty to zero:</p>
+    <div class="equations">\begin{aligned}
+      \hat w&amp;=\arg\min_w\ \lVert Xw-y\rVert_2^2+10\,w^\top Pw\\
+      (X^\top X+10P)\hat w&amp;=X^\top y,\qquad s_i=x_i^\top\hat w
+    \end{aligned}</div>
+    <p>We accumulate the two matrix products in batches, then solve this linear system on Modal. AUROC compares a random positive score s⁺ with a random negative score s⁻. It measures ranking, without requiring calibrated probabilities.</p>
+    <div class="equations">\mathrm{AUROC}=\Pr(s^+&gt;s^-)+\tfrac12\Pr(s^+=s^-)</div>
+    <p>Pin targets are rare: {{pins}} of {{eligible}} eligible pieces. The best Pieces 77M pin readout reached <b>{{pin_best}}</b>. This peak is descriptive because we looked across layers. A probe can recover information even when the policy does not use it.</p>
+    <p class="note"><b>Remove the input instead.</b> Clearing attack flags at inference reduced Attacks 77M novel-board accuracy from {{shown}} to {{hidden}}. The model relies on a feature that its sibling can learn to represent without direct supervision.</p>
+  </main>
+</article>
+
+<article data-title="Interpretability · Matched pieces">
+  <main>
+    <h2>Which of the two knights attacks?</h2>
+    <p>Of two enemy knights on c6 and g8, only c6 attacks d4. Does d4 attend more to c6? We test every query with exactly two enemy pieces of one type on the board and exactly one attacking it. Sliding attacks respect blockers.</p>
+    <p>On the first 2,048 novel analysis boards, choose the head with the largest mean attention difference between attacker A and same-type alternative B, separately by model and piece type. Evaluate on the other 2,048 boards, with {{pairs}} query pairs.</p>
+    <figure id="circuits" class="compact">
+      <h3>Attention preference and message removal</h3>
+      {{twins}}
+      <figcaption>Hit = fraction with α(A) &gt; α(B), half credit for ties. A and B are mean attention weights. Δ columns are changes in human-move NLL (nats) on eligible boards when only the indicated messages are removed. L and H are one-based layer and head numbers.</figcaption>
+    </figure>
+    <div class="equations">z_i^{h,\setminus A}=z_i^h-\alpha_{iA}^h v_A^h,\qquad
+       \Delta_A=\operatorname{NLL}_{\setminus A}-\operatorname{NLL}_{\rm intact}</div>
+    <p>Subtract the weighted value for every eligible query, without renormalizing. Repeat for B on the same boards. A positive Δ means the intervention harmed prediction. On 556 eligible boards, removing the attacking knights’ messages in Pieces 77M increased NLL by 0.2544 nats, versus 0.0036 for their twins.</p>
+    <p class="note"><a href="https://tinychess-1m.vercel.app/?study=knights">Run the intervention on puzzle 00Lnf.</a> The intact policy gives Qf7# 82.2%. Remove the attackers’ messages and that falls to 22.7%, behind Qxh6+. Remove the other knights’ messages instead and Qf7# retains 81.1%. We chose this illustration for its large effect, separately from the aggregate test.</p>
+    <p class="caption">The two pieces can differ in distance, square frequency, value-vector norm and attention mass. A large change can reflect a larger message. This test cannot establish a symbolic attack detector.</p>
+  </main>
+</article>
+
+<article data-title="Interpretability · Heads and the move decoder">
+  <main>
+    <h2>What happens if a head goes silent?</h2>
+    <div class="pair">
+      <div>{{heads}}</div>
+      <div>
+        <p>Zero a head before the mixing projection and recompute later layers. Cells show the change in human-move NLL for Pieces 77M on 4,096 novel boards.</p>
+        <p>Peak: <b>{{peak}}</b>. Other heads and later layers can compensate.</p>
+        <p><a href="https://tinychess-1m.vercel.app/?model=pieces77">Open Pieces 77M</a>, choose a layer and head, then select <b>Mute this head</b> to compare a local decision with the average effect.</p>
+      </div>
+    </div>
     <figure id="attention">
       <h3>What the queen on h4 attends to</h3>
       <div class="boards">{{attention}}</div>
-      <figcaption>Mean across four heads. Each board scales violet to its own peak, listed below the board. At layer 6, h7 receives {{a7}} and h8 receives {{a8}}. The model still chooses Qh8#.</figcaption>
+      <figcaption>Attacks 40M in the cover position. Mean across four heads. Violet scales to each board’s peak. Layer six sends {{a7}} from h4 to h7 and {{a8}} to h8, yet the move is Qh8#. Attention weights and move probabilities answer different questions.</figcaption>
     </figure>
-    <figure id="strength">
-      <h3>Performance against Stockfish 17.1</h3>
-      {{intervals}}
-      <figcaption>Estimated Elo on this fixed engine protocol, with 95% opening-bootstrap intervals. The paired difference for RL versus its parent is +28 [−65, +118] over 32 shared openings.</figcaption>
+    <figure id="lens">
+      <h3>When does the top move match the final choice?</h3>
+      <div class="legend"><span class="pieces">Pieces 77M</span><span class="attacks">Attacks 77M</span><span class="medium">Medium</span><em>Agreement (%)</em></div>
+      {{lens}}
+      <figcaption>Apply the final normalization, pointer and legal mask at each depth. At layer seven Medium agrees with its final choice 73.3% of the time. Earlier layers were not trained to feed this decoder.</figcaption>
     </figure>
   </main>
-  <footer><span>Illustrations from the saved checkpoints and games</span><span>7 / 7</span></footer>
+</article>
+
+<article data-title="Reliability and limitations">
+  <main>
+    <h2>Can we trust a probability?</h2>
+    <p>A model can often guess correctly and still be too confident. On the 50,000 test rows, let c be the largest predicted probability and z be one if the corresponding class is correct. For moves, correctness means matching the human move. For outcomes, it means predicting the recorded result.</p>
+    <div class="equations">\begin{aligned}
+      \operatorname{ECE}&amp;=\sum_{k:\,|B_k|&gt;0}\frac{|B_k|}{N}
+        \left|\operatorname{mean}_{B_k}(z)-\operatorname{mean}_{B_k}(c)\right|\\
+      \operatorname{Brier}_{\rm WDL}&amp;=\frac1N\sum_{i=1}^N\sum_{j=1}^3(q_{ij}-\mathbf 1[y_i=j])^2
+    \end{aligned}</div>
+    <p>We use ten equal-width confidence bins Bₖ, with 1.0 in the last bin. Expected calibration error (ECE) summarizes the gap between average confidence and accuracy. The multiclass Brier score compares all three outcome probabilities with a one-hot result. Lower is better for both.</p>
+    <div class="compact">{{calibration}}</div>
+    <p class="caption">¹ Highest observed linear-probe AUROC over input and all layers. Models with explicit attacks can read the attack answer directly. The pin target is never provided. Comparing layer maxima favors models with more measurements.</p>
+    <p class="note"><b>Worked example.</b> If 5,000 of 50,000 predictions average 75% confidence but only 65% are correct, that bin contributes 0.1 × 0.1 = 0.01, or one percentage point, to ECE. For a predicted outcome (0.6, 0.3, 0.1) and an actual draw, the Brier contribution is 0.36 + 0.49 + 0.01 = 0.86.</p>
+    <h3>What remains unknown</h3>
+    <p>These are single-seed training comparisons. Changing width, depth, data order and learning-rate schedule together cannot establish a scaling law. Engine feedback targets a different objective from predicting a human move. Repeated openings and the lack of repetition history can also change the balance between decisive games and draws.</p>
+    <p>Next tests: replicate with independent seeds, match training budgets across sizes, and isolate the replay term from the stronger KL anchor. Evaluate against independently sampled openings and longer searches before extrapolating strength.</p>
+  </main>
+</article>
+
+<article data-title="Reproducibility and sources">
+  <main>
+    <h2>From an H100 to a browser</h2>
+    <p>All fitting ran on Modal. Native C++ prepared signed 16-bit rows with 64 tokens, 128 legal slots, a target slot, outcome and ply. At 390 bytes per row the 77M pool takes 30.03 GB. Supervised training kept its rows on the H100 and replayed fixed-shape CUDA graphs in mixed bfloat16 precision. RL and distillation used an L4.</p>
+    <div class="compact">{{latency}}</div>
+    <p class="caption">Loop times from training logs, excluding startup; continuation rows count only new updates. PyTorch 2.9.1 CPU, Ryzen 7 7435HS, one thread: 500 batch-one calls after 20 warmups, including board encoding and ranking. FP32 sizes include native checkpoint metadata.</p>
+    <p>Modal metered <b>{{cost}}</b> across both versions’ project apps, before credits, including preparation, setup attempts, label generation, training and probes. This excludes local computation, bandwidth and storage. The latest release contains the histories and cost records.</p>
+    <h3>Reproduce a decision</h3>
+    <p>The browser loads one selected set of FP32 weights and runs C compiled to WebAssembly SIMD. Its time display covers the neural pass only. Tests compare PyTorch with browser moves, outcomes, attention rows and intermediate readouts, including Black to move, castling, en passant and underpromotions.</p>
+    <p>Start at <a href="https://tinychess-1m.vercel.app/">the board</a> or extract the <a href="https://github.com/aayush0325/tinychess/releases/latest/download/TinyChess-demo.zip">offline demo</a>. The <a href="https://github.com/aayush0325/tinychess">repository</a> contains evaluation commands, PGNs, teacher indices, per-head results and report source. The <a href="https://huggingface.co/aayush0325/tinychess-1m">model card</a> explains the SafeTensors layout. Pin v2.0.0 for the artifacts described here.</p>
+    <h3>Sources</h3>
+    <p class="caption">[1] N. Atanelishvili, <a href="https://huggingface.co/datasets/nikaata007/chessnet-lichess-2000plus/tree/ecba752c60e34f2d76ce1022d4f82641ecd26390">Chessnet Lichess 2000+</a>, revision ecba752c, CC0. Source games: <a href="https://database.lichess.org/">Lichess open database</a>. [2] Lichess, <a href="https://huggingface.co/datasets/Lichess/chess-puzzles/tree/461725966ea46898ec6481372a6326de3281bfbd">chess puzzles</a>, revision 46172596, CC0.</p>
+    <p class="caption">[3] Ruoss et al., <a href="https://arxiv.org/abs/2402.04494">Amortized Planning with Large-Scale Transformers: A Case Study on Chess</a> (2024). Inspiration for search-free play; their action-value distillation differs from our hard labels. [4] Su et al., <a href="https://arxiv.org/abs/2104.09864">RoFormer</a>. [5] Ahmadian et al., <a href="https://arxiv.org/abs/2402.14740">Back to Basics</a>, leave-one-out policy gradients.</p>
+    <p class="caption">[6] <a href="https://official-stockfish.github.io/docs/stockfish-wiki/UCI-%26-Commands.html">Stockfish UCI options</a>. Diagrams: python-chess and Colin M. L. Burnett. Math: KaTeX. <a href="https://github.com/aayush0325/tinychess/blob/main/web/CREDITS.md">Credits and licenses</a>.</p>
+  </main>
 </article>
 <div id="preview">
-  <div>
-    <strong>TinyChess</strong>
-    <p>Chess in a single pass</p>
-    <p>Play a 1.06M-parameter transformer and explore its attention.</p>
+  <div><strong>TinyChess</strong><p>Chess in a single pass</p>
+    <p>Play eight tiny transformers and follow a move through the layers.</p>
     <dl>{{example}}</dl>
   </div>
   {{board}}

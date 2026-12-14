@@ -2,19 +2,21 @@
 library_name: pytorch
 datasets:
   - nikaata007/chessnet-lichess-2000plus
+  - Lichess/chess-puzzles
 tags:
   - chess
   - lichess
   - transformer
   - reinforcement-learning
   - imitation-learning
+  - knowledge-distillation
   - interpretability
   - stockfish
   - webassembly
 metrics:
   - accuracy
 model-index:
-  - name: TinyChess 1M (attack features)
+  - name: TinyChess v2 (Medium · 77M)
     results:
       - task:
           type: other
@@ -27,48 +29,92 @@ model-index:
         metrics:
           - type: accuracy
             name: Top-1 accuracy
-            value: 0.5289
+            value: 0.54908
           - type: accuracy
             name: Top-3 accuracy
-            value: 0.8124
+            value: 0.82982
 ---
 
-# TinyChess 1M
+# TinyChess v2 · Search-free chess transformers
 
-**[Play TinyChess](https://tinychess-1m.vercel.app/) ·
-[Offline demo (ZIP)](https://github.com/aayush0325/tinychess/releases/latest/download/TinyChess-demo.zip) ·
-[Research report](https://tinychess-1m.vercel.app/report.pdf) ·
-[Training and evaluation code](https://github.com/aayush0325/tinychess)**
+**[Play](https://tinychess-1m.vercel.app/) ·
+[Board tour](https://tinychess-1m.vercel.app/?tour=1) ·
+[Study & formulas](https://tinychess-1m.vercel.app/study.html) ·
+[PDF](https://tinychess-1m.vercel.app/report.pdf) ·
+[Code](https://github.com/aayush0325/tinychess) ·
+[Offline ZIP](https://github.com/aayush0325/tinychess/releases/latest/download/TinyChess-demo.zip)**
 
-TinyChess ranks legal chess moves in one forward pass on a CPU. Its **1,062,595
-parameters** fit in about 4.1 MiB at full precision. This release contains two
-matched supervised models trained from scratch and a third fine-tuned with
-Stockfish rewards. Each model also predicts win, draw and loss for the player
-to move.
+<!-- leader -->
+**[Medium](https://tinychess-1m.vercel.app/) and [RL v2](https://tinychess-1m.vercel.app/?model=rl2) tied for first** at
+145.5/192 points each, or **1,883 performance Elo** against
+three Stockfish settings. This is a fixed-engine benchmark, not a human rating.
+The fixed experiment order breaks ties, making Medium the default. Its
+3,085,187 parameters matched **54.91%** of human moves in
+one forward pass. RL v2 solved the most puzzle lines: **2,582/4,096**.
 
-In [game 133](https://tinychess-1m.vercel.app/?study=mate), the default model
-gave `Qh8#` 59.8% probability. The queen's final attention row put more weight
-on **h7** than **h8**. Open the position, select a head, then choose *Mute this
-head* to rerun the model without its contribution.
+Compared with the v1 leader, Medium's paired difference was **+102.1 [+18.3, +189.3] Elo**.
+On 32 additional openings excluded from selection it was
+**+34.9 [−59.1, +126.6] Elo**. Brackets are 95% opening-bootstrap
+intervals. The new games leave the direction of the difference unresolved.
+<!-- /leader -->
 
-![Attention from h4 in the recorded mating position at layers 1, 4 and 6](report/attention.png)
+TinyChess compares human imitation, Stockfish distillation and one-step
+reinforcement learning. Each model ranks legal moves and predicts win, draw
+and loss for the player to move. The interactive board includes model battles,
+4,096 puzzles, 1,920 recorded games and an attention inspector.
 
-## Which weights should I use?
+## Choose weights
 
-| File | Inputs and training | Best use |
-|---|---|---|
-| [model.safetensors](https://huggingface.co/aayush0325/tinychess-1m/resolve/main/model.safetensors) | Pieces, special rights and attack flags | Default. Lowest supervised validation move NLL. |
-| [pieces/model.safetensors](https://huggingface.co/aayush0325/tinychess-1m/resolve/main/pieces/model.safetensors) | Pieces and special rights only | Study how the network represents attacks without explicit flags. |
-| [rl/model.safetensors](https://huggingface.co/aayush0325/tinychess-1m/resolve/main/rl/model.safetensors) | Default model plus 512 policy-gradient updates | Compare engine feedback against human imitation. |
+<!-- weights -->
+Default file: [`model.safetensors`](https://huggingface.co/aayush0325/tinychess-1m/resolve/main/model.safetensors)
+(`medium`, 3,085,187 parameters, FP32). Other weights live in
+`<checkpoint ID>/model.safetensors`. The table links directly to all eight files.
+Use `--revision v2.0.0` for this release or `--revision v1.0.0` for the original
+1.06M attack-feature default. The repository name predates the larger variant.
+<!-- /weights -->
 
-Each file embeds its architecture configuration. All weights are FP32. This is
-a custom PyTorch model; use the included `tinychess` package for encoding and
-legal masking. There is no dependency on Stockfish at inference time.
+<!-- ranking -->
+| Checkpoint | Human top 1 | Novel top 1 | Puzzle lines | W–D–L | Elo fit (95%) | CPU p50 |
+|---|---:|---:|---:|---:|---:|---:|
+| [Medium · 77M](https://huggingface.co/aayush0325/tinychess-1m/resolve/main/model.safetensors) | 54.91% | 55.10% | 59.86% | 134–23–35 | 1,883 (1,824–1,947) | 11.90 ms |
+| [RL · v2](https://huggingface.co/aayush0325/tinychess-1m/resolve/main/rl2/model.safetensors) | 53.11% | 53.47% | 63.04% | 129–33–30 | 1,883 (1,830–1,940) | 12.19 ms |
+| [Pieces · 77M](https://huggingface.co/aayush0325/tinychess-1m/resolve/main/pieces77/model.safetensors) | 53.64% | 53.62% | 55.98% | 130–24–38 | 1,861 (1,807–1,919) | 5.24 ms |
+| [Stockfish student](https://huggingface.co/aayush0325/tinychess-1m/resolve/main/distill/model.safetensors) | 53.71% | 54.03% | 62.77% | 122–32–38 | 1,836 (1,772–1,899) | 11.92 ms |
+| [Attacks · 77M](https://huggingface.co/aayush0325/tinychess-1m/resolve/main/attacks77/model.safetensors) | 53.65% | 53.73% | 57.96% | 120–22–50 | 1,795 (1,747–1,848) | 5.38 ms |
+| [RL · v1](https://huggingface.co/aayush0325/tinychess-1m/resolve/main/rl/model.safetensors) | 52.55% | 52.51% | 52.00% | 109–39–44 | 1,781 (1,717–1,845) | 5.22 ms |
+| [Pieces · 40M](https://huggingface.co/aayush0325/tinychess-1m/resolve/main/pieces/model.safetensors) | 52.85% | 52.73% | 53.88% | 110–29–53 | 1,758 (1,706–1,812) | 5.42 ms |
+| [Attacks · 40M](https://huggingface.co/aayush0325/tinychess-1m/resolve/main/attacks/model.safetensors) | 52.89% | 52.86% | 54.88% | 114–19–59 | 1,753 (1,693–1,815) | 5.25 ms |
+<!-- /ranking -->
+
+<!-- findings -->
+Human accuracy uses 50,000 game-disjoint test positions. Novel excludes
+boards seen in **any** of the 77 training shards, leaving 39,314 rows.
+Puzzle accuracy requires the complete recorded line on 4,096 Lichess puzzles,
+accepting alternative immediate mates. CPU medians include encoding, legal
+filtering and ranking on one Ryzen 7 7435HS thread, 500 calls after 20 warmups.
+
+The 77M pieces-only network reached **0.9978 AUROC** for
+opponent attacks at layer four without attack features. Its layer 1,
+head 4 put more attention on the attacking knight than the other
+enemy knight in **100.0%** of 6,788 eligible
+query pairs (ties count half). We selected the head and evaluated it on separate
+boards. [Inspect the matched-piece interventions](https://tinychess-1m.vercel.app/study.html#chapter-14).
+<!-- /findings -->
+
+| ID | Parameters | Inputs and training |
+|---|---:|---|
+| `pieces`, `pieces77` | 1,062,595 | Pieces and special rights, supervised on 40M or 77M positions. |
+| `attacks`, `attacks77` | 1,062,595 | Matched training with 12 geometric attack flags. |
+| `rl` | 1,062,595 | Attacks 40M plus sampled Stockfish rewards. |
+| `medium` | 3,085,187 | Attack features, 77M positions from scratch. |
+| `distill` | 3,085,187 | Medium plus engine targets, human labels and KL anchoring. |
+| `rl2` | 3,085,187 | Student plus sampled rewards and teacher replay. |
 
 ## Run on CPU
 
-The following downloads just the default checkpoint, inference code and package
-requirements into a local directory. Tested with Python 3.12.
+The SafeTensors files contain the model configuration. Use the included PyTorch
+loader for the board encoding, architecture and legal mask. Stockfish is not
+required. Tested with Python 3.12.
 
 ```bash
 python -m pip install "huggingface-hub>=1,<3"
@@ -79,7 +125,7 @@ python -m pip install -r requirements.txt
 python -m tinychess.play --checkpoint model.safetensors --human white
 ```
 
-Or run the following from the downloaded directory:
+Or inspect one position:
 
 ```python
 import chess
@@ -93,115 +139,106 @@ board = chess.Board("2r2Bk1/1pqbpp2/p2p2p1/8/3nP1PQ/2P5/P1P5/1K1R1B1R w - - 1 21
 moves, wdl = predict(model, board)
 for move, probability in moves[:3]:
     print(board.san(move), f"{probability:.1%}")
-# Qh8# 59.8%
-# Qh7+ 23.6%
-# Rxd4 6.7%
 ```
 
-To try another checkpoint in the same directory, download `pieces/model.safetensors`
-or `rl/model.safetensors` with `hf download aayush0325/tinychess-1m <file> --local-dir .`
-and pass the file path to `load`.
+<!-- moves -->
+The default checkpoint's first three moves here are `Qh8#` 76.8%, `Qh7+` 15.0%, `Rxd4` 2.5%.
+<!-- /moves -->
+
+In this [recorded game](https://tinychess-1m.vercel.app/?study=mate), Attacks 40M
+gave `Qh8#` 59.8% probability. Its queen's final attention row put more weight
+on **h7** than **h8**. Select a head and use *Mute this head* to test the effect
+of removing its contribution.
+
+![Attention from h4 at three layers of Attacks 40M](report/attention.png)
 
 ## Architecture
 
-![A 64-square board feeds six attention blocks, a move pointer and an outcome head](report/architecture.png)
+Each of 64 tokens encodes a square as a 16-way occupant code (including castling
+rights and en passant) with optional attack flags. When Black moves, ranks reflect
+and colors swap. Both sizes use pre-layer normalization, learned square embeddings,
+2D RoPE on queries and keys, 32 channels per head and GELU MLPs.
 
-The mover's pieces always advance toward rank eight. Black-to-move positions
-are rank-reflected and color-swapped. Each token contains a 16-way code for
-occupancy, castling rights or en passant. The attack variant adds 12 geometric
-flags (six piece types per side, including pinned defenders). The pieces-only
-variant masks all 12 flags before the input projection.
+- Base: 6 layers, width 128, 4 heads and MLP width 384.
+- Medium: 8 layers, width 192, 6 heads and MLP width 576.
+- Move pointer: source–destination products yield 64 × 88 logits including
+  24 extra underpromotion keys. Normalize over **legal moves only**.
+- Mean pooling feeds the human outcome classifier. Its prediction is not a
+  centipawn evaluation or a search value and does not select a move.
 
-- Six pre-layer-norm blocks, width 128, four heads, GELU MLP width 384.
-- Learned square embeddings plus 2D RoPE on queries and keys: half of each
-  32-dimensional head rotates by file and half by rank.
-- A source–destination dot product yields 64 × 88 logits, including 24 extra
-  underpromotion keys. Normalize **only over legal actions** for the current board.
-- Mean pooling feeds a three-class human outcome predictor. This estimate is
-  independent of the selection rule for moves and is not a centipawn score.
-
-## Evaluation
-
-| Model | Top 1 | Top 3 | Move NLL | Novel top 1 | Mate found | CPU median |
-|---|---:|---:|---:|---:|---:|---:|
-| Pieces only | 52.85% | 81.18% | 1.432 | 52.74% | 94/112 | 5.31 ms |
-| Attack features | 52.89% | 81.24% | 1.430 | 52.84% | 95/112 | 5.27 ms |
-| After RL | 52.55% | 80.96% | 1.521 | 52.49% | 90/112 | 5.22 ms |
-
-Top-k measures agreement with the human move on 50,000 game-disjoint test rows.
-Uniform legal play gives 6.05% expected top 1. NLL is in nats. A 64-bit board
-fingerprint excluded training matches, leaving 39,915 novel rows. The mate
-subset consists of positions where the human delivered checkmate. CPU timings
-include encoding and legal ranking on one Ryzen 7 7435HS thread, batch one,
-500 calls after 20 warmups.
-
-![Protocol-relative Elo estimates and opening-bootstrap intervals](report/strength.png)
-
-Each model played 192 games against Stockfish 17.1: 32 openings with colors
-reversed at each UCI_Elo setting, one thread, 16 MiB hash, 10,000 nodes per
-move. Cells show **wins / draws / losses** from the model's perspective.
-
-| Model | 1320 | 1600 | 1900 |
-|---|---:|---:|---:|
-| Pieces only | 48 / 10 / 6 | 35 / 11 / 18 | 27 / 8 / 29 |
-| Attack features | 55 / 6 / 3 | 38 / 7 / 19 | 21 / 6 / 37 |
-| After RL | 54 / 4 / 6 | 38 / 10 / 16 | 17 / 25 / 22 |
-
-The performance rating fits the Elo expected-score curve to the requested engine
-settings. It is **not a FIDE or Lichess rating**. The paired 95% interval for the
-RL gain includes zero. Against the 1900 setting, RL scored more points despite
-winning fewer games: 14 of its 25 draws were threefold repetitions. On a separate
-1,024-position audit, RL changed 97 greedy choices; 44 improved the engine reward,
-52 worsened it and one tied. [Study the missed mate after RL](https://tinychess-1m.vercel.app/?study=miss)
-and switch checkpoints to compare the policies on the same board.
+![Architecture of the base model and predictions in game 133](report/architecture.png)
 
 ## Training and data
 
-Data from the [Lichess open database](https://database.lichess.org/), via
-[Chessnet Lichess 2000+](https://huggingface.co/datasets/nikaata007/chessnet-lichess-2000plus/tree/ecba752c60e34f2d76ce1022d4f82641ecd26390)
-(CC0, October 2026). Both players were rated at least 2000. The dataset
-splits by game before shuffling. We used the first 40 training shards and the
-first 50,000 validation and test positions each.
+Source: [Chessnet Lichess 2000+](https://huggingface.co/datasets/nikaata007/chessnet-lichess-2000plus/tree/ecba752c60e34f2d76ce1022d4f82641ecd26390)
+(CC0, October 2026). Both players rated ≥2000, base time ≥180 seconds.
+Games split before shuffling. First 77 full training shards, first 50,000
+validation and test rows. Objective: human legal-move cross-entropy plus
+0.25 times outcome cross-entropy.
 
-Both supervised runs used seed 42 and the same 40M positions in the same order:
-40,000 updates of 1,000 positions each, AdamW, peak learning rate 0.0015,
-1,000-step warmup followed by cosine decay. The loss adds 0.25 times outcome
-cross-entropy to legal move cross-entropy.
+**Supervised:** the matched pair used seed 42, 40,000 updates of 1,000 rows
+and AdamW at peak 0.0015. Both continued on 37M fresh rows with new optimizers
+at peak 0.00045. Medium trained on 77M from scratch at peak 0.00115.
+Both v2 stages used seed 44. The schedule changes with model size.
 
-![Validation move accuracy from 4 million through 40 million positions](report/learning.png)
+![Validation accuracy over 77 million examples](report/learning.png)
 
-RL used 98,304 training rows from plies 12–99, four sampled legal moves per
-position, and a leave-one-out baseline. Stockfish 14.1 scored the resulting
-boards at 2,048 nodes. The reward was `tanh(cp / 350)` from the mover's
-perspective, with terminal wins, draws and losses worth +1, 0 and −1.
-The KL penalty to the frozen parent had weight 0.12. This is a one-step
-contextual bandit, with no self-play or multi-turn credit assignment.
+**Distillation:** Medium had the lowest validation move NLL. Stockfish 15.1 at
+6,144 nodes supplied one target for each of 491,520 training rows. We held out
+20,480 teacher labels for selection. The loss mixes 70% teacher and 30% human
+cross-entropy with 0.2 KL to Medium. The time cap stopped training at update
+1,507 of 1,840. Teacher agreement rose from 46.61% to 49.25%.
 
-## What did the network learn?
+**RL:** sample four moves per board with replacement, subtract the mean of the
+other three rewards and optimize a one-step policy gradient. Reward is `tanh(cp / 350)`
+from the original mover’s perspective, with terminal win/draw/loss rewards +1/0/−1.
+RL v1 used 512 updates of 192 boards, Stockfish 14.1 at 2,048 nodes and a 0.12 KL
+anchor. RL v2 used 1,024 updates of 192 boards, 4,096 nodes, 0.24 KL to the
+student and 0.08 teacher replay. Neither run used self-play.
 
-![Linear decoding of whether a square is attacked, compared to an untrained transformer](report/probes.png)
+## Evaluation and limits
 
-A ridge probe fitted on the frozen pieces-only network reached **0.9982 AUROC**
-at layer four for opponent attacks, versus 0.8244 at random initialization. We
-fit on the squares of 8,192 train boards and evaluated on 4,096 novel boards.
-That makes the information easy to read out. It does not show how the policy
-uses it. Separately, muting layer 1 head 1 increased move NLL by 0.726 nats in
-the pieces-only model, the largest effect among 24 individual interventions.
+![Stockfish results with opening-bootstrap intervals](report/strength.png)
 
-## Scope and artifacts
+Each model played 192 games against Stockfish 17.1: 32 openings, both colors,
+UCI_Elo 1320/1600/1900, one thread, 16 MiB hash, 10,000 nodes per move.
+The public default maximizes main-panel points (1 per win, ½ per draw).
+Medium won five more games than RL v2 but drew ten fewer. RL v2 minus Medium
+was 0 Elo (paired 95% interval −81 to +76).
+The [confirmation panel](https://huggingface.co/aayush0325/tinychess-1m/tree/main/results/confirmation)
+adds 384 games. Rating intervals resample entire openings 10,000 times.
+They omit calibration error, training seeds and the effect of choosing the
+highest of eight noisy measurements.
 
-Use for human-move prediction, offline play and interpretability experiments.
-Only standard chess was evaluated. The model has no clocks, player ratings or
-repetition history, can miss forced mates, and has no search to correct errors.
-The outcome head reflects the training population, including time forfeits.
-Single-seed comparisons do not quantify variation across training runs.
+The [Lichess puzzles](https://huggingface.co/datasets/Lichess/chess-puzzles/tree/461725966ea46898ec6481372a6326de3281bfbd)
+are for **evaluation only**. We took the first 4,096 rows of shard zero, applied
+the opponent’s blunder, then required recorded solver moves against recorded
+replies. Alternative immediate mates count; other winning moves can be marked
+wrong. Puzzle overlap with human game positions was not ruled out.
 
-The [files](https://huggingface.co/aayush0325/tinychess-1m/tree/main) include
-per-checkpoint histories, `config.json`, `SHA256SUMS`, the
-[paper](https://huggingface.co/aayush0325/tinychess-1m/resolve/main/report.pdf),
-[probe and ablation results](https://huggingface.co/aayush0325/tinychess-1m/blob/main/results/study.json)
-and [all 576 games](https://huggingface.co/aayush0325/tinychess-1m/tree/main/results/arena).
-Project by [Aayush Khanna](https://github.com/aayush0325), inspired by
+![Tactical lines and themes by checkpoint](report/tactics.png)
+
+On a separate 1,024-position Stockfish 17.1 audit, large clipped deficits
+(≥200 cp) fell from 61 for Medium to 44 for its student, while match points
+fell. [Study a missed mate after v1 RL](https://tinychess-1m.vercel.app/?study=miss).
+Only standard chess was tested. There are no clocks, player ratings or
+repetition history. The human outcomes include time forfeits.
+
+![Frozen opponent-attack probes by depth](report/probes.png)
+
+We fit frozen ridge probes on 8,192 training boards and evaluated on 4,096
+novel boards. Decodability differs from causal use. The study removes whole
+heads and individual messages from attacking pieces. It also measures pin
+decoding, layer-by-layer agreement and outcome calibration.
+
+[Try the knight experiment](https://tinychess-1m.vercel.app/?study=knights).
+In Pieces 77M, removing the attacking knights’ messages raised move NLL by
+0.2544 nats across 556 eligible boards, versus 0.0036 for the other knights.
+The interactive puzzle is a separate illustration selected for its large effect.
+
+[Full evaluation files](https://huggingface.co/aayush0325/tinychess-1m/tree/main/results) ·
+[Paper](https://huggingface.co/aayush0325/tinychess-1m/resolve/main/report.pdf) ·
+[Checksums](https://huggingface.co/aayush0325/tinychess-1m/blob/main/SHA256SUMS).
+Project by [Aayush Khanna](https://github.com/aayush0325). Inspired by
 [Ruoss et al. (2024)](https://arxiv.org/abs/2402.04494).
-Chess diagrams use Colin M. L. Burnett's pieces via python-chess. See
-[credits](https://github.com/aayush0325/tinychess/blob/main/web/CREDITS.md).
+[Credits](https://github.com/aayush0325/tinychess/blob/main/web/CREDITS.md).

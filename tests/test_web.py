@@ -8,7 +8,9 @@ import pytest
 import torch
 from playwright.sync_api import sync_playwright
 
+from tinychess.circuits import remove_messages, twins
 from tinychess.encoding import action, encode
+from tinychess.experiments import TAGS, leaderboard
 from tinychess.model import load
 
 
@@ -29,7 +31,8 @@ def page():
 
 @torch.inference_mode()
 def test_wasm_matches_pytorch(page):
-    for tag in ["attacks", "pieces", "rl"]:
+    assert page.evaluate("net.tag") == leaderboard()[0]["tag"]
+    for tag in TAGS:
         page.select_option("#model", tag)
         page.wait_for_function("tag => ready && net.tag === tag", arg=tag)
         model = load(f"models/{tag}/policy.pt")
@@ -43,13 +46,17 @@ def test_wasm_matches_pytorch(page):
             board = chess.Board(fen)
             moves = sorted(board.legal_moves, key=lambda m: m.uci())
             x = torch.from_numpy(encode(board))[None]
-            scores, wdl, attn, _ = model(x, inspect=True)
+            scores, wdl, attn, states = model(x, inspect=True)
             probabilities = scores[0, [action(m, board.turn) for m in moves]].softmax(0)
             actual = page.evaluate(
                 """fen => {
               const pred = net.predict(new Chess(fen));
               return {moves: Object.fromEntries(pred.ranking.map(m => [m.lan, m.p])), wdl:pred.wdl,
-                      row: attentionRow(pred, 'e4', 3, 2)};
+                      row: attentionRow(pred, 'e4', net.layers-1, net.heads-1),
+                      channel: net.channel(pred, 2, net.width-1),
+                      lens: Array.from({length:net.layers}, (_,i) => {
+                        const {move,p} = net.lens(pred,i+1); return [move.lan,p];
+                      })};
             }""",
                 fen,
             )
@@ -59,8 +66,17 @@ def test_wasm_matches_pytorch(page):
             )
             np.testing.assert_allclose(wdl[0].softmax(0), actual["wdl"], atol=3e-5)
             flip = 0 if board.turn else 56
-            row = attn[0, 3, 2, chess.E4 ^ flip, [i ^ flip for i in chess.SQUARES]]
+            row = attn[0, -1, -1, chess.E4 ^ flip, [i ^ flip for i in chess.SQUARES]]
             np.testing.assert_allclose(row, actual["row"], atol=3e-5)
+            expected = states[2][0, [i ^ flip for i in chess.SQUARES], -1]
+            np.testing.assert_allclose(expected, actual["channel"], atol=3e-5)
+            for state, (lan, prob) in zip(states[1:], actual["lens"], strict=True):
+                policy = model.readout(state)[0]
+                probs = policy[0, [action(m, board.turn) for m in moves]].softmax(0)
+                assert prob == pytest.approx(float(probs.max()), abs=3e-5)
+                assert prob == pytest.approx(
+                    float(probs[moves.index(chess.Move.from_uci(lan))]), abs=3e-5
+                )
 
 
 def test_play_review_and_promotion(page):
@@ -93,3 +109,76 @@ def test_play_review_and_promotion(page):
     page.click("#new")
     page.get_by_text("Black", exact=True).click()
     page.wait_for_function("cursor === 1 && flipped")
+
+
+def test_tour_restores_board_and_puzzle(page):
+    page.goto(Path("web/index.html").resolve().as_uri() + "?puzzle=000Zo")
+    page.wait_for_function("ready && solving")
+    assert page.is_hidden("#moves")
+    page.click("#sq-e8")
+    page.click("#sq-e1")
+    assert page.evaluate("cursor === 2 && game.turn() === 'b'")
+    before = page.evaluate("[game.fen(), query, flipped, net.tag, cursor]")
+    page.click("#tour-start")
+    page.click("#topic-4")
+    assert page.evaluate("query === 'h4' && game.turn() === 'w'")
+    page.keyboard.press("ArrowRight")
+    assert page.is_visible("#mute")
+    page.click("#topic-6")
+    assert page.locator(".trace-row").count() == page.evaluate("net.layers")
+    page.keyboard.press("Escape")
+    page.wait_for_function("solving && !tour.open")
+    assert page.evaluate("[game.fen(), query, flipped, net.tag, cursor]") == before
+    page.click("#sq-e1")
+    page.click("#sq-f1")
+    assert page.evaluate("game.isCheckmate() && !solving")
+    page.click("#prev")
+    assert page.is_visible("#moves")
+    page.click("#metrics button[data-view=tactics]")
+    assert "Solved" in page.inner_text("#columns")
+    assert page.locator("#standings tr").count() == len(TAGS)
+    assert page.evaluate("Object.values(matches).flat().length") == 1920
+
+
+def test_duel_pause_and_review(page):
+    page.click("#new")
+    page.get_by_text("Watch model vs. model").click()
+    page.select_option("#white-bot", "medium")
+    page.select_option("#black-bot", "pieces")
+    page.get_by_text("Start match", exact=True).click()
+    page.wait_for_function("ready && net.tag === 'pieces' && cursor === 1")
+    page.click("#pause")
+    assert page.evaluate("duel.paused && cursor === 1")
+    page.click("#map-mode")
+    page.fill("#channel", "99")
+    assert "99" in page.inner_text("#channel-title")
+    page.click("#pause")
+    page.wait_for_function("cursor === 2 && net.tag === 'medium' && ready")
+    page.click("#prev")
+    assert page.evaluate("duel.paused && cursor === 1 && timeline.length === 2")
+
+
+@torch.inference_mode()
+def test_knight_interventions_match_frozen_policy(page):
+    page.goto(Path("web/index.html").resolve().as_uri() + "?study=knights")
+    page.wait_for_function("ready && net.tag === 'pieces77'")
+    board = chess.Board(page.evaluate("game.fen()"))
+    model = load("models/pieces77/policy.pt")
+    x = torch.from_numpy(encode(board))[None]
+    orig, _, maps, _ = model(x, inspect=True)
+    true, foil, mask = twins([board], "cpu")["knight"]
+    moves = list(board.legal_moves)
+    for i, key in enumerate((None, true, foil)):
+        page.locator("#knights button").nth(i).click()
+        scores = orig if key is None else remove_messages(model, x, 0, 3, maps[:, 0, 3], key, mask)
+        probs = scores[0, [action(m, board.turn) for m in moves]].softmax(0)
+        actual = page.evaluate("Object.fromEntries(result.ranking.map(m=>[m.lan,m.p]))")
+        np.testing.assert_allclose(probs, [actual[m.uci()] for m in moves], atol=3e-5)
+    page.click("#tour-start")
+    page.get_by_role("tab", name="Outlook").click()
+    assert page.evaluate(
+        "document.getElementById('tour-copy').textContent.includes(pct(result.wdl[0]))"
+    )
+    page.click("#tour-skip")
+    page.wait_for_function("!tour.open && knightCut === 2")
+    assert page.evaluate("game.fen()") == board.fen()

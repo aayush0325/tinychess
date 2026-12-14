@@ -9,15 +9,16 @@ from pathlib import Path
 import torch
 from safetensors.torch import save_file
 
+from tinychess.experiments import TAGS, leaderboard
 from tinychess.model import load
 
 OUT = Path("dist/hub")
 
 
-def export_model(tag):
+def export_model(tag, default):
     """The default checkpoint lives at the root, other variants in subfolders."""
     source = Path("models") / tag
-    dest = OUT if tag == "attacks" else OUT / tag
+    dest = OUT if tag == default else OUT / tag
     dest.mkdir(parents=True, exist_ok=True)
     model = load(source / "policy.pt")
     config = asdict(model.cfg)
@@ -46,8 +47,9 @@ def export_model(tag):
 
 def main():
     torch.set_num_threads(1)
-    for tag in ("attacks", "pieces", "rl"):
-        export_model(tag)
+    default = leaderboard()[0]["tag"]
+    for tag in TAGS:
+        export_model(tag, default)
     shutil.copyfile("report/MODEL_CARD.md", OUT / "README.md")
     shutil.copyfile("web/report.pdf", OUT / "report.pdf")
     sources = [
@@ -56,22 +58,20 @@ def main():
         "tinychess/encoding.py",
         "tinychess/model.py",
         "tinychess/play.py",
+        "tinychess/experiments.py",
         "web/CREDITS.md",
         "web/assets/GPL-3.0.txt",
         "web/assets/alegreya.LICENSE",
         "web/assets/figtree.LICENSE",
         "web/assets/chess.LICENSE",
-        *[
-            f"report/{name}.png"
-            for name in ("learning", "probes", "attention", "architecture", "strength")
-        ],
-        *[f"results/{name}.json" for name in ("study", "audit", "benchmark", "mates", "modal-costs")],
+        "web/assets/katex/LICENSE",
+        *[str(p) for p in Path("report").glob("*.png")],
+        *[str(p) for p in Path("results").glob("*.json")],
+        *[str(p) for p in Path("results/puzzles").glob("*.json")],
+        *[str(p) for p in Path("results/confirmation").glob("*") if p.suffix in (".pgn", ".json")],
+        "results/teacher.npz",
         "results/arena/paired.json",
-        *[
-            f"results/arena/{tag}.{ext}"
-            for tag in ("attacks", "pieces", "rl")
-            for ext in ("json", "pgn")
-        ],
+        *[f"results/arena/{tag}.{ext}" for tag in TAGS for ext in ("json", "pgn")],
     ]
     for path in sources:
         (OUT / path).parent.mkdir(parents=True, exist_ok=True)
@@ -79,7 +79,9 @@ def main():
     manifest = []
     for path in sorted(OUT.rglob("*")):
         if path.is_file() and path.name != "SHA256SUMS" and ".cache" not in path.parts:
-            manifest.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(OUT)}")
+            manifest.append(
+                f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(OUT)}"
+            )
     (OUT / "SHA256SUMS").write_text("\n".join(manifest) + "\n")
 
 

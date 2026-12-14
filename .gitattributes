@@ -1,4 +1,6 @@
 web/assets/*.js linguist-generated=true -diff
+web/assets/katex/** linguist-vendored=true -diff
+web/study.html linguist-generated=true -diff
 results/** linguist-generated=true
 models/*/history.json linguist-generated=true
 *.pt binary

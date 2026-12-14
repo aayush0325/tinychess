@@ -51,12 +51,6 @@ function softmax(scores) {
 }
 
 class Network {
-  constructor() {
-    const module = new WebAssembly.Module(decode(assets.wasm));
-    this.net = new WebAssembly.Instance(module, {env: {expf: Math.exp}}).exports;
-    this.copy("rotary", assets.rotation);
-  }
-
   copy(name, data) {
     const bytes = decode(data);
     new Uint8Array(this.net.memory.buffer, this.net[name].value, bytes.length).set(bytes);
@@ -68,37 +62,82 @@ class Network {
 
   select(tag) {
     if (tag !== this.tag) {
-      this.copy("params", weights[tag].weights);
+      const {width, heads, layers, count, weights: data} = weights[tag];
+      if (!this.net || width !== this.width) {
+        const module = new WebAssembly.Module(decode(assets.wasm[width]));
+        this.net = new WebAssembly.Instance(module, {env: {expf: Math.exp}}).exports;
+        this.copy("rotary", assets.rotation);
+      }
+      this.copy("params", data);
+      Object.assign(this, {width, heads, layers, count});
       this.tag = tag;
     }
   }
 
-  predict(game, muted = -1) {
+  // Probe the last forward pass with the final policy decoder at any earlier depth.
+  lens({ranking, flip}, depth) {
+    this.net.readout(depth);
+    const policy = this.floats("policy", 64 * 88);
+    const probs = softmax(ranking.map(m => policy[moveId(m, flip)]));
+    const p = Math.max(...probs);
+    return {move: ranking[probs.indexOf(p)], p};
+  }
+
+  channel({flip}, depth, index) {
+    this.net.channel(depth, index);
+    const values = this.floats("activation", 64);
+    return Array.from({length:64}, (_, i) => values[i ^ flip]);
+  }
+
+  // Match the held-out study: exactly two opposing knights, exactly one
+  // geometrically attacking the query. Source and destination are mover-oriented.
+  knightKeys(game, flip, other) {
+    const enemy = game.turn() === "w" ? "b" : "w";
+    const keys = game.findPiece({type:"n", color:enemy});
+    const drops = new Uint8Array(this.net.memory.buffer, this.net.drops.value, 64);
+    drops.fill(64);
+    if (keys.length !== 2) return;
+    for (let i = 0; i < 64; ++i) {
+      const attackers = game.attackers(squareName(i), enemy);
+      const [a, b] = keys.map(k => attackers.includes(k));
+      if (a === b) continue;
+      const attacker = a ? 0 : 1;
+      drops[i ^ flip] = squareIndex(keys[other ? 1 - attacker : attacker]) ^ flip;
+    }
+  }
+
+  predict(game, muted = -1, knightCut = 0) {
     const flip = game.turn() === "w" ? 0 : 56;
     const moves = game.moves({verbose: true});
     encodeBoard(game, weights[this.tag].attacks, this.floats("input", 64 * 28));
+    let edited = -1;
+    if (knightCut) {
+      const pair = research.models[this.tag].twins.knight;
+      edited = (pair.layer - 1) * this.heads + pair.head - 1;
+      this.knightKeys(game, flip, knightCut === 2);
+    }
     const start = performance.now();
-    if (this.net.infer(muted) !== 1062595) throw new Error("Incompatible weights");
+    if (this.net.infer(muted, edited) !== this.count) throw new Error("Incompatible weights");
     const ms = performance.now() - start;
     const policy = this.floats("policy", 64 * 88);
     const probs = softmax(moves.map(m => policy[moveId(m, flip)]));
     const ranking = moves.map((m, i) => ({...m, p: probs[i]})).sort((a, b) => b.p - a.p);
     const wdl = softmax(Array.from(this.floats("outcome", 3)));
     // Copy so inspecting the last move survives a subsequent prediction.
-    const maps = this.floats("attention", 6 * 4 * 64 * 64).slice();
-    return {ranking, ms, wdl, maps, flip};
+    const maps = this.floats("attention", this.layers * this.heads * 64 * 64).slice();
+    return {ranking, ms, wdl, maps, flip, heads: this.heads};
   }
 }
 
 function attentionRow(result, query, layer, head) {
   const {maps, flip} = result;
   const src = squareIndex(query) ^ flip;
-  const heads = head === -1 ? [0, 1, 2, 3] : [head];
+  const heads = head === -1 ? [...Array(result.heads).keys()] : [head];
   return Array.from({length: 64}, (_, i) => {
     const key = i ^ flip;
     let weight = 0;
     for (const h of heads)
-      weight += maps[((layer * 4 + h) * 64 + src) * 64 + key];
+      weight += maps[((layer * result.heads + h) * 64 + src) * 64 + key];
     return weight / heads.length;
   });
 }

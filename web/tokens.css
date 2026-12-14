@@ -18,9 +18,12 @@
   --heat:#9961ec;
   --last:#fff095;
   --danger:#993c29;
+  --veil:rgb(35 22 20 / 74%);
+  --series:#1b7068;
   --book:Alegreya,Georgia,serif;
   --sans:Figtree,system-ui,sans-serif;
   --caption:0.875rem;
+  --small:0.8125rem;
   --body:1rem;
   --section:1.65rem;
   --title:clamp(1.6rem,2.6vw,2.25rem);
