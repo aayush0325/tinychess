@@ -51,6 +51,42 @@ OPENINGS = (
     "d4 d5 Nf3 Nf6 e3 e6",
 )
 
+# A second panel, locked before the v2 leader is known. Do not use for selection.
+HOLDOUT = (
+    "e4 e5 Nf3 Nc6 Bb5 Nf6",
+    "d4 Nf6 c4 e6 g3 d5",
+    "e4 c5 Nf3 Nc6 d4 cxd4",
+    "d4 d5 c4 c6 Nc3 dxc4",
+    "e4 e6 d4 d5 Nc3 Bb4",
+    "c4 e5 g3 Nf6 Bg2 d5",
+    "d4 Nf6 c4 c5 d5 b5",
+    "e4 c6 d4 d5 e5 c5",
+    "e4 e5 Bc4 Nf6 d3 c6",
+    "Nf3 Nf6 g3 g6 Bg2 Bg7",
+    "e4 d5 exd5 Nf6 d4 Nxd5",
+    "d4 d5 c4 dxc4 e4 e5",
+    "e4 e6 d4 d5 exd5 exd5",
+    "d4 Nf6 c4 g6 g3 Bg7",
+    "c4 c5 Nf3 Nf6 g3 b6",
+    "e4 c5 Nc3 Nc6 f4 g6",
+    "e4 e5 f4 exf4 Nf3 g5",
+    "Nf3 d5 c4 d4 b4 f6",
+    "d4 Nf6 c4 e6 Nf3 Bb4+",
+    "e4 d6 d4 Nf6 Nc3 e5",
+    "e4 c5 Nf3 e6 c3 d5",
+    "d4 d5 Nf3 Nf6 Bf4 c5",
+    "e4 e5 Nf3 d6 d4 exd4",
+    "d4 f5 g3 Nf6 Bg2 e6",
+    "c4 Nf6 Nc3 e5 g3 Bb4",
+    "e4 Nf6 e5 Nd5 d4 d6",
+    "d4 Nf6 Bg5 Ne4 Bf4 d5",
+    "e4 c6 d4 d5 exd5 cxd5",
+    "Nf3 c5 g3 Nc6 Bg2 e5",
+    "d4 d5 Nc3 Nf6 Bg5 Nbd7",
+    "e4 c5 d4 cxd4 c3 dxc3",
+    "c4 e6 Nc3 d5 d4 Be7",
+)
+
 
 def fit_ratings(levels, points):
     """Solve sum(expected score) = sum(observed points), vectorized over samples."""
@@ -109,9 +145,9 @@ def game_result(board):
     return None
 
 
-def play_game(model, tag, engine, level, nodes, opening, white):
+def play_game(model, tag, engine, level, nodes, opening, white, book):
     board = chess.Board()
-    for san in OPENINGS[opening].split():
+    for san in book[opening].split():
         board.push_san(san)
     engine.configure({"UCI_LimitStrength": True, "UCI_Elo": level})
     game_id = object()  # sends ucinewgame and clears hash between games
@@ -136,7 +172,7 @@ def play_game(model, tag, engine, level, nodes, opening, white):
         Black=fish if white else bot,
         Termination=reason,
         Nodes=str(nodes),
-        Book=OPENINGS[opening],
+        Book=book[opening],
     )
     return {
         "opening": opening,
@@ -150,15 +186,18 @@ def play_game(model, tag, engine, level, nodes, opening, white):
 
 
 def _worker(job):
-    checkpoint, tag, path, tasks, nodes = job
+    checkpoint, tag, path, tasks, nodes, book = job
     torch.set_num_threads(1)
     model = load(checkpoint)
     with open_engine(path) as engine:
-        return [play_game(model, tag, engine, elo, nodes, op, white) for op, elo, white in tasks]
+        return [play_game(model, tag, engine, elo, nodes, op, white, book) for op, elo, white in tasks]
 
 
-def tournament(checkpoint, out, engine, levels, nodes, pairs, workers):
-    if not 1 <= pairs <= len(OPENINGS) or min(workers, nodes) < 1:
+def tournament(checkpoint, out, engine, levels, nodes, pairs, workers, holdout=False):
+    book = HOLDOUT if holdout else OPENINGS
+    if holdout and out.resolve() == Path("results/arena").resolve():
+        out = Path("results/confirmation")
+    if not 1 <= pairs <= len(book) or min(workers, nodes) < 1:
         raise ValueError("Choose 1–32 opening pairs and positive nodes and workers")
     path = stockfish_path(engine)
     with open_engine(path) as sf:
@@ -168,11 +207,13 @@ def tournament(checkpoint, out, engine, levels, nodes, pairs, workers):
         version = sf.id["name"]
     tag = checkpoint.parent.name
     tasks = [(op, level, white) for op in range(pairs) for level in levels for white in (True, False)]
-    jobs = [(checkpoint, tag, path, tasks[i::workers], nodes) for i in range(min(workers, len(tasks)))]
+    jobs = [(checkpoint, tag, path, tasks[i::workers], nodes, book) for i in range(min(workers, len(tasks)))]
     with get_context("spawn").Pool(len(jobs)) as pool:
         games = [g for group in pool.map(_worker, jobs) for g in group]
     games.sort(key=lambda g: (g["elo"], g["opening"], not g["model_white"]))
     report = dict(model=tag, engine=version, nodes=nodes, **summary(games))
+    if holdout:
+        report["panel"] = "confirmation"
     print(json.dumps(report, indent=2))
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{tag}.pgn").write_text("".join(g.pop("pgn") + "\n\n" for g in games))
@@ -189,4 +230,5 @@ if __name__ == "__main__":
     p.add_argument("--nodes", type=int, default=10000)
     p.add_argument("--pairs", type=int, default=32)
     p.add_argument("--workers", type=int, default=5)
+    p.add_argument("--holdout", action="store_true", help="Use the separate confirmation openings")
     tournament(**vars(p.parse_args()))

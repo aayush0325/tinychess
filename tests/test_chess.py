@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 import torch
 
-from tinychess.arena import fit_ratings
+from tinychess.arena import HOLDOUT, OPENINGS, fit_ratings
 from tinychess.encoding import action, chessnet_actions, encode
 from tinychess.model import Config, Policy, rotation_matrices
 from tinychess.rl import advantages
@@ -52,3 +52,15 @@ def test_leave_one_out_and_scoring():
     assert fit_ratings([1400, 1800], 1) == pytest.approx(1600)
     assert fit_ratings([1500] * 10, 9) == pytest.approx(1500 + 400 * np.log10(9))
     assert np.isneginf(fit_ratings([1500], 0))
+
+
+def test_confirmation_avoids_transpositions():
+    starts = set()
+    for line in (*OPENINGS, *HOLDOUT):
+        board = chess.Board()
+        for move in line.split():
+            board.push_san(move)
+        assert board.ply() == 6
+        key = tuple(board.fen().split()[:4])
+        assert key not in starts, line
+        starts.add(key)
