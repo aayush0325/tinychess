@@ -38,7 +38,8 @@ in your browser. No Python, API key, GPU or chess engine is needed to play.
 1. **Play.** Select a piece and its destination. The network replies with its
    highest-probability legal move. Start a new game to play Black or watch two
    models play. The [eight-step tour](https://tinychess-1m.vercel.app/?tour=1)
-   spotlights the controls and restores your board on exit.
+   opens every time you load the home board, online or offline. **Skip tour**
+   restores your board. Use **Tour** to reopen it at any time.
 2. **Intervene.** [Study a mate against Stockfish](https://tinychess-1m.vercel.app/?study=mate).
    Inspect `h4` at layer 6. The model gives more attention to `h7` than `h8`,
    but plays `Qh8#`. Select a single head, then *Mute this head*. This zeroes
@@ -308,7 +309,6 @@ python -m pytest -q
 python update_docs.py
 python build_report.py
 python export_hub.py
-python package_demo.py
 ```
 
 `tests/test_web.py` compares WASM against PyTorch on all eight checkpoints,
@@ -317,16 +317,18 @@ The 17-page report and its responsive HTML edition combine generated figures,
 KaTeX equations and tables with a written
 interpretation of this run. Update the prose and illustrative games for a new
 experiment. The Hub exporter verifies exact parameter equality for each variant
-and writes the release and SHA-256 manifest to `dist/hub/`. The browser archive
-and its manifest are `dist/TinyChess-demo.zip` and `dist/SHA256SUMS`.
+and writes the release and SHA-256 manifest to `dist/hub/`, including the same
+offline ZIP as the GitHub release. Run `python package_demo.py` to build just
+the browser archive and its manifest, `dist/TinyChess-demo.zip` and `dist/SHA256SUMS`.
 Use each published manifest to verify its downloads. Rebuilding can change
 file hashes even with identical parameters because SafeTensors metadata keys
 can appear in a different order and the PDF and ZIP include timestamps.
 
 For static hosting, serve `web/` without `node_modules/`. The root `vercel.json`
 uses the prebuilt assets. `?study=mate`, `?study=miss` and `?study=knights`
-open the positions discussed in the paper. Use `?tour=1` for the walkthrough,
-`?model=rl2` to select a checkpoint, or `?puzzle=000Zo` to start a puzzle.
+open the positions discussed in the paper. Links to a specific study, model,
+puzzle or `#results` bypass the walkthrough. Use `?tour=1` to force the tour
+or [`?tour=0`](https://tinychess-1m.vercel.app/?tour=0) to go straight to play.
 
 ## Code map
 

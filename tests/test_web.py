@@ -22,7 +22,7 @@ def page():
         page = browser.new_page(offline=True, viewport={"width": 390, "height": 844})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(Path("web/index.html").resolve().as_uri())
+        page.goto(Path("web/index.html").resolve().as_uri() + "?tour=0")
         page.wait_for_function("ready")
         yield page
         browser.close()
@@ -228,3 +228,25 @@ def test_offline_study_links_back_to_experiment(page):
     page.wait_for_function("ready && net.tag === 'pieces77'")
     page.get_by_text("Drop attacker", exact=True).click()
     assert "82.2% to 22.7%" in page.inner_text("#knight-effect")
+
+
+def test_default_tour_reopens_on_reload_and_respects_deep_links(page):
+    home = Path("web/index.html").resolve().as_uri()
+    page.goto(home)
+    page.wait_for_function("tour.open")
+    page.click("#tour-skip")
+    page.wait_for_function("!tour.open && game.fen() === startFen")
+    page.select_option("#model", "pieces")
+    page.wait_for_function("ready && net.tag === 'pieces'")
+    assert not page.is_visible("#tour")
+    page.reload()
+    page.wait_for_function("tour.open")
+    assert page.get_by_role("tab", name="Board").get_attribute("aria-selected") == "true"
+    page.keyboard.press("Escape")
+    page.wait_for_function("!tour.open && game.fen() === startFen")
+    page.goto(home + "?model=rl2")
+    page.wait_for_function("ready && net.tag === 'rl2'")
+    assert not page.is_visible("#tour")
+    page.goto(home + "#results")
+    page.wait_for_function("ready")
+    assert not page.is_visible("#tour")

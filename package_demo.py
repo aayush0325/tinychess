@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from tinychess.experiments import TAGS
 
 
-def main():
+def package_demo():
     web = Path("web")
     out = Path("dist")
     out.mkdir(exist_ok=True)
@@ -44,7 +44,8 @@ def main():
         manifest.append(f"{digest}  {path.name}\n")
     (out / "SHA256SUMS").write_text("".join(manifest))
     print(f"Verified {len(files)} files, {demo.stat().st_size / 2**20:.1f} MiB")
+    return demo
 
 
 if __name__ == "__main__":
-    main()
+    package_demo()

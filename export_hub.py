@@ -9,6 +9,7 @@ from pathlib import Path
 import torch
 from safetensors.torch import save_file
 
+from package_demo import package_demo
 from tinychess.experiments import TAGS, leaderboard
 from tinychess.model import load
 
@@ -45,11 +46,10 @@ def export_model(tag, default):
     print(f"Verified {tag}: {sum(p.numel() for p in model.parameters()):,} parameters")
 
 
-def main():
-    torch.set_num_threads(1)
-    default = leaderboard()[0]["tag"]
-    for tag in TAGS:
-        export_model(tag, default)
+def export_artifacts():
+    """Refresh the demo, documentation and manifest alongside the staged weights."""
+    demo = package_demo()
+    shutil.copyfile(demo, OUT / demo.name)
     shutil.copyfile("report/MODEL_CARD.md", OUT / "README.md")
     shutil.copyfile("web/report.pdf", OUT / "report.pdf")
     sources = [
@@ -87,6 +87,14 @@ def main():
                 f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(OUT)}"
             )
     (OUT / "SHA256SUMS").write_text("\n".join(manifest) + "\n")
+
+
+def main():
+    torch.set_num_threads(1)
+    default = leaderboard()[0]["tag"]
+    for tag in TAGS:
+        export_model(tag, default)
+    export_artifacts()
 
 
 if __name__ == "__main__":

@@ -42,7 +42,7 @@ model-index:
 [Study & formulas](https://tinychess-1m.vercel.app/study.html) ·
 [PDF](https://tinychess-1m.vercel.app/report.pdf) ·
 [Code](https://github.com/aayush0325/tinychess) ·
-[Offline ZIP](https://github.com/aayush0325/tinychess/releases/latest/download/TinyChess-demo.zip)**
+[Offline ZIP](https://huggingface.co/aayush0325/tinychess-1m/resolve/main/TinyChess-demo.zip)**
 
 <!-- leader -->
 **[Medium](https://tinychess-1m.vercel.app/) and [RL v2](https://tinychess-1m.vercel.app/?model=rl2) tied for first** at
@@ -63,13 +63,17 @@ reinforcement learning. Each model ranks legal moves and predicts win, draw
 and loss for the player to move. The interactive board includes model battles,
 4,096 puzzles, 1,920 recorded games and an attention inspector.
 
+The eight-step tour opens on every visit to the home board. Choose **Skip tour**
+to play or **Tour** to restart it. To run offline, extract `TinyChess-demo.zip`
+and open `index.html` in a modern browser.
+
 ## Choose weights
 
 <!-- weights -->
 Default file: [`model.safetensors`](https://huggingface.co/aayush0325/tinychess-1m/resolve/main/model.safetensors)
 (`medium`, 3,085,187 parameters, FP32). Other weights live in
 `<checkpoint ID>/model.safetensors`. The table links directly to all eight files.
-Use `--revision v2.0.0` for this release or `--revision v1.0.0` for the original
+Use `--revision v2.0.1` for this release or `--revision v1.0.0` for the original
 1.06M attack-feature default. The repository name predates the larger variant.
 <!-- /weights -->
 

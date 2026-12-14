@@ -109,7 +109,7 @@ boards. [Inspect the matched-piece interventions]({SITE}study.html#chapter-14)."
             "weights": f"""Default file: [`model.safetensors`]({HUB}/resolve/main/model.safetensors)
 (`{tag}`, {first["params"]:,} parameters, FP32). Other weights live in
 `<checkpoint ID>/model.safetensors`. The table links directly to all eight files.
-Use `--revision v2.0.0` for this release or `--revision v1.0.0` for the original
+Use `--revision v2.0.1` for this release or `--revision v1.0.0` for the original
 1.06M attack-feature default. The repository name predates the larger variant.""",
             "moves": f"The default checkpoint's first three moves here are {moves}.",
         },

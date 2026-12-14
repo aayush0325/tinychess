@@ -112,7 +112,6 @@ tour.onclose = () => {
   selected = before.selected;
   drawBoard();
   window.scrollTo(0, before.scroll);
-  try { localStorage.setItem("tinychess-tour-v2", "seen"); } catch { /* Offline storage may be disabled. */ }
 };
 
 topics.forEach(([text], i) => {
@@ -136,12 +135,13 @@ $("tour-next").onclick = () => tourIndex === topics.length-1 ? tour.close() : sh
 $("tour-back").onclick = () => showTopic(tourIndex-1);
 window.addEventListener("resize", positionGuide);
 
-function firstVisit() {
-  if (new URLSearchParams(location.search).get("tour") === "1") return startTour();
-  if (location.search || location.hash || location.protocol === "file:") return;
-  try {
-    if (!localStorage.getItem("tinychess-tour-v2") && !cursor && initial === startFen) startTour();
-  } catch { /* The Tour button remains available. */ }
+function startDefaultTour() {
+  const params = new URLSearchParams(location.search);
+  if (params.get("tour") === "1") return startTour();
+  // Open shared positions and results directly, even on a visitor's first visit.
+  if (params.get("tour") === "0" || location.hash ||
+      ["study", "puzzle", "model"].some(key => params.has(key))) return;
+  if (!cursor && initial === startFen && !duel) startTour();
 }
-if (ready) firstVisit();
-else document.addEventListener("model-ready", firstVisit, {once:true});
+if (ready) startDefaultTour();
+else document.addEventListener("model-ready", startDefaultTour, {once:true});
