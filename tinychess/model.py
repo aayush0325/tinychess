@@ -100,6 +100,13 @@ class Policy(nn.Module):
             if inspect:
                 maps.append(attn)
                 states.append(x)
+        policy, wdl = self.readout(x)
+        if inspect:
+            return policy, wdl, torch.stack(maps, dim=1), states
+        return policy, wdl
+
+    def readout(self, x):
+        """Project a residual state using the final trained decoder (an untuned logit lens)."""
         x = self.norm(x)
         src, dst = self.pointer(x).chunk(2, dim=-1)
         # Three extra sets of destination keys for the eight promotion squares.
@@ -107,8 +114,6 @@ class Policy(nn.Module):
         dst = torch.cat((dst, extra), dim=1)
         policy = (src @ dst.transpose(1, 2)).reshape(-1, 64 * DESTINATIONS) / 8
         wdl = self.outcome(x.mean(dim=1))
-        if inspect:
-            return policy, wdl, torch.stack(maps, dim=1), states
         return policy, wdl
 
 

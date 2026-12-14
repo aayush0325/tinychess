@@ -55,22 +55,27 @@ def design_matrix(model, rows):
 
 
 @torch.inference_mode()
-def probe(model, train, test):
+def probe(model, train, test, *, labels=None):
     """Shared-across-squares linear map per layer; no updates to the transformer."""
     d = model.cfg.width + 1
     shape = (model.cfg.layers + 1, d)
     gram = torch.zeros(*shape, d, device=train.device, dtype=torch.double)
     xy = torch.zeros(*shape, device=train.device, dtype=torch.double)
-    for part in train.split(128):
-        x, y = design_matrix(model, part), attack_labels(part)
+    if labels is None:
+        labels = (attack_labels(train), attack_labels(test))
+    train_y, test_y = labels
+    for part, y in zip(train.split(128), train_y.split(128 * 64), strict=True):
+        x = design_matrix(model, part)
+        keep = y >= 0
+        x, y = x[:, keep], y[keep]
         gram += x.mT @ x
         xy += x.mT @ y
     ridge = torch.eye(d, device=train.device, dtype=torch.double)
     ridge[-1, -1] = 0  # intercept
     weights = torch.linalg.solve(gram + 10 * ridge, xy.unsqueeze(-1)).float()
     scores = torch.cat([(design_matrix(model, b) @ weights).squeeze(-1) for b in test.split(128)], 1)
-    y = attack_labels(test)
-    return [auc(layer, y) for layer in scores]
+    keep = test_y >= 0
+    return [auc(layer[keep], test_y[keep]) for layer in scores]
 
 
 @torch.inference_mode()

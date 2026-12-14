@@ -4,6 +4,7 @@ import pytest
 import torch
 
 from tinychess.arena import HOLDOUT, OPENINGS, fit_ratings
+from tinychess.circuits import remove_messages, twins
 from tinychess.encoding import action, chessnet_actions, encode
 from tinychess.model import Config, Policy, rotation_matrices
 from tinychess.rl import advantages
@@ -64,3 +65,20 @@ def test_confirmation_avoids_transpositions():
         key = tuple(board.fen().split()[:4])
         assert key not in starts, line
         starts.add(key)
+
+
+@torch.inference_mode()
+def test_edge_intervention_respects_blockers_and_removes_hooks():
+    board = chess.Board("r3k2r/p7/8/8/8/8/8/4K3 w - - 0 1")
+    target, foil, mask = twins([board], "cpu")["rook"]
+    assert not mask[0, chess.A6]  # blocked by a7
+    assert mask[0, chess.H6]
+    assert target[0, chess.H6] == chess.H8 and foil[0, chess.H6] == chess.A8
+    model = Policy(Config(False)).eval()
+    tokens = torch.from_numpy(encode(board))[None]
+    before, _, maps, _ = model(tokens, inspect=True)
+    empty = remove_messages(model, tokens, 0, 1, maps[:, 0, 1], target, mask & False)
+    edited = remove_messages(model, tokens, 0, 1, maps[:, 0, 1], target, mask)
+    assert not torch.allclose(before, edited)
+    torch.testing.assert_close(before, empty)
+    torch.testing.assert_close(before, model(tokens, inspect=True)[0])

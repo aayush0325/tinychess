@@ -10,11 +10,11 @@ import torch
 from torch.nn import functional as F
 
 from .encoding import ROW_SIZE
-from .model import Config, Policy, legal_scores, save
+from .model import Config, Policy, legal_scores, load, save
 
 
-def read_split(root: Path, split: str, shards: int, device: str):
-    files = [root / "packed" / f"{split}-{i:05}.npy" for i in range(shards)]
+def read_split(root: Path, split: str, shards: int, device: str, *, start=0):
+    files = [root / "packed" / f"{split}-{i:05}.npy" for i in range(start, start + shards)]
     arrays = [np.load(f, mmap_mode="c") for f in files]
     data = torch.empty((sum(map(len, arrays)), ROW_SIZE), dtype=torch.int16, device=device)
     i = 0
@@ -65,25 +65,39 @@ def train(
     seed: int,
     deadline: float,
     commit,
+    *,
+    tag=None,
+    config=None,
+    parent=None,
+    start_shard=0,
+    peak_lr=0.0015,
 ):
-    """Single-GPU, single-pass training. Both variants get the same permutation."""
+    """One pass. A continuation starts a fresh optimizer on disjoint shard indices."""
     torch.set_num_threads(2)
     torch.manual_seed(seed)
-    tag = "attacks" if attacks else "pieces"
+    tag = tag or ("attacks" if attacks else "pieces")
     out = root / "models" / tag
-    train_data = read_split(root, "train", shards, "cuda")
+    train_data = read_split(root, "train", shards, "cuda", start=start_shard)
     val = read_split(root, "val", 1, "cuda")
     if steps * batch_size > len(train_data):
         raise ValueError("Not enough rows for a single pass")
     order = torch.randperm(len(train_data), device="cuda", dtype=torch.int32)
-    model = Policy(Config(attacks)).cuda()
+    if parent:
+        model = load(root / "models" / parent / "policy.pt", "cuda").train()
+        if model.cfg != Config(attacks):
+            raise ValueError("Unexpected parent configuration")
+    else:
+        model = Policy(config or Config(attacks)).cuda()
     opt = torch.optim.AdamW(
-        model.parameters(), lr=0.0015, betas=(0.9, 0.98), weight_decay=0.05, fused=True
+        model.parameters(), lr=peak_lr, betas=(0.9, 0.98), weight_decay=0.05, fused=True
     )
     info = {
         "tag": tag,
         "seed": seed,
         "shards": shards,
+        "start_shard": start_shard,
+        "parent": parent,
+        "peak_lr": peak_lr,
         "steps": steps,
         "batch": batch_size,
         "params": sum(p.numel() for p in model.parameters()),
@@ -105,6 +119,8 @@ def train(
     graph = torch.cuda.CUDAGraph()
     start = time.monotonic()
     best = math.inf
+    if parent:
+        info["initial_validation"] = evaluate(model, val)
     warmup = min(1000, max(1, steps // 10))
     interval = max(1, steps // 10)
     for i in range(1, steps + 1):
@@ -118,7 +134,7 @@ def train(
                     loss = backward()
             graph.replay()
         progress = max(0, i - warmup) / max(1, steps - warmup)
-        lr = 0.0015 * min(1, i / warmup) * (0.55 + 0.45 * math.cos(math.pi * progress))
+        lr = peak_lr * min(1, i / warmup) * (0.55 + 0.45 * math.cos(math.pi * progress))
         opt.param_groups[0]["lr"] = lr
         opt.step()
         if i in (1, 20, 200) or i % 500 == 0:
