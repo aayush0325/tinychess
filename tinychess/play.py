@@ -1,11 +1,13 @@
 """Greedy legal play: one network call per turn, no lookahead."""
 
 import argparse
+from pathlib import Path
 
 import chess
 import torch
 
 from .encoding import action, encode
+from .experiments import checkpoint, leaderboard
 from .model import load
 
 
@@ -24,12 +26,15 @@ def predict(model, board: chess.Board):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--checkpoint", default="models/attacks/policy.pt")
+    parser.add_argument("--checkpoint", type=Path, help="Defaults to the arena leader")
     parser.add_argument("--fen", default=chess.STARTING_FEN)
     parser.add_argument("--human", choices=["white", "black"])
     args = parser.parse_args()
     torch.set_num_threads(1)
-    model = load(args.checkpoint)
+    default = Path("model.safetensors")
+    model = load(
+        args.checkpoint or (default if default.exists() else checkpoint(leaderboard()[0]["tag"]))
+    )
     board = chess.Board(args.fen)
     if not board.is_valid():
         parser.error("Invalid position")

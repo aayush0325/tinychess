@@ -22,5 +22,35 @@
   {
     "description": "tinychess-prep",
     "cost": "0.00573148"
+  },
+  {
+    "description": "tinychess-v2",
+    "stage": "stage",
+    "cost": "0.01739154"
+  },
+  {
+    "description": "tinychess-v2",
+    "stage": "scale base",
+    "cost": "1.84150489"
+  },
+  {
+    "description": "tinychess-v2",
+    "stage": "scale medium",
+    "cost": "2.90394754"
+  },
+  {
+    "description": "tinychess-v2",
+    "stage": "teacher",
+    "cost": "0.12735386"
+  },
+  {
+    "description": "tinychess-v2",
+    "stage": "refine",
+    "cost": "0.34045005"
+  },
+  {
+    "description": "tinychess-v2",
+    "stage": "probe",
+    "cost": "0.16977866"
   }
 ]

@@ -4,783 +4,1343 @@
     "human": "g6g8",
     "pieces": "Qxh6+",
     "attacks": "Qxh6+",
-    "rl": "Qxh6+"
+    "rl": "Qxh6+",
+    "pieces77": "Qxh6+",
+    "attacks77": "Qxh6+",
+    "medium": "Qxh6+",
+    "distill": "Qxh6+",
+    "rl2": "Qxh6+"
   },
   {
     "fen": "8/8/8/k2pb3/2Qp1pK1/5P2/7P/1R6 w - - 0 56",
     "human": "c4a2",
     "pieces": "Qb5#",
     "attacks": "Qb5#",
-    "rl": "Qb5#"
+    "rl": "Qb5#",
+    "pieces77": "Qb5#",
+    "attacks77": "Qb5#",
+    "medium": "Qb5#",
+    "distill": "Qb5#",
+    "rl2": "Qb5#"
   },
   {
     "fen": "2r3k1/4Rp1p/p5p1/5p2/3N4/3Pn1P1/PP2PP1P/6K1 b - - 0 23",
     "human": "c8c1",
     "pieces": "Rc1#",
     "attacks": "Rc1#",
-    "rl": "Rc1#"
+    "rl": "Rc1#",
+    "pieces77": "Rc1#",
+    "attacks77": "Rc1#",
+    "medium": "Rc1#",
+    "distill": "Rc1#",
+    "rl2": "Rc1#"
   },
   {
     "fen": "8/5kp1/7p/1ppp2b1/6b1/5P1q/PPQ1K2P/4R3 b - - 0 34",
     "human": "h3f3",
     "pieces": "Qxf3#",
     "attacks": "Qxf3#",
-    "rl": "Qxf3#"
+    "rl": "Qxf3#",
+    "pieces77": "Qxf3#",
+    "attacks77": "Qxf3#",
+    "medium": "Qxf3#",
+    "distill": "Qxf3#",
+    "rl2": "Qxf3#"
   },
   {
     "fen": "8/8/8/8/8/1k1r4/8/1K6 b - - 25 87",
     "human": "d3d1",
     "pieces": "Rd1#",
     "attacks": "Rd1#",
-    "rl": "Rd1#"
+    "rl": "Rd1#",
+    "pieces77": "Rd1#",
+    "attacks77": "Rd1#",
+    "medium": "Rd1#",
+    "distill": "Rd1#",
+    "rl2": "Rd1#"
   },
   {
     "fen": "1k4r1/2q3r1/p6p/1p3p2/3PQ3/2P2B1P/PP3PPb/R4R1K w - - 0 25",
     "human": "e4a8",
     "pieces": "Qa8#",
     "attacks": "Qa8#",
-    "rl": "Qxf5"
+    "rl": "Qxf5",
+    "pieces77": "Qa8#",
+    "attacks77": "Qa8#",
+    "medium": "Qa8#",
+    "distill": "Qa8#",
+    "rl2": "Qa8#"
   },
   {
     "fen": "8/8/6p1/1p1k2P1/p7/Pn6/KP6/2r5 b - - 0 45",
     "human": "c1a1",
     "pieces": "Ra1#",
     "attacks": "Ra1#",
-    "rl": "Ra1#"
+    "rl": "Ra1#",
+    "pieces77": "Ra1#",
+    "attacks77": "Ra1#",
+    "medium": "Ra1#",
+    "distill": "Ra1#",
+    "rl2": "Ra1#"
   },
   {
     "fen": "8/7Q/8/2P2pp1/3P2k1/4Pp2/P4q2/5B1K w - - 2 44",
     "human": "h7h3",
     "pieces": "Qh3#",
     "attacks": "Qh3#",
-    "rl": "Qh3#"
+    "rl": "Qh3#",
+    "pieces77": "Qh3#",
+    "attacks77": "Qh3#",
+    "medium": "Qh3#",
+    "distill": "Qh3#",
+    "rl2": "Qh3#"
   },
   {
     "fen": "r6r/2B3p1/4p3/8/kpQ4P/1p6/q1P5/1NK5 w - - 13 36",
     "human": "c4c6",
     "pieces": "cxb3+",
     "attacks": "Qc6#",
-    "rl": "Qc6#"
+    "rl": "Qc6#",
+    "pieces77": "cxb3+",
+    "attacks77": "cxb3+",
+    "medium": "Qc6#",
+    "distill": "Qc6#",
+    "rl2": "Qc6#"
   },
   {
     "fen": "br3r1k/p1q4p/1p2Bb2/1Pp3p1/3p2P1/3P1n1P/P1PB2N1/R1Q2R1K b - - 3 26",
     "human": "c7h2",
     "pieces": "Qh2#",
     "attacks": "Qh2#",
-    "rl": "Qh2#"
+    "rl": "Qh2#",
+    "pieces77": "Qh2#",
+    "attacks77": "Qh2#",
+    "medium": "Qh2#",
+    "distill": "Qh2#",
+    "rl2": "Qh2#"
   },
   {
     "fen": "2Q5/8/8/R5N1/7k/7P/PP3P1P/6K1 w - - 1 49",
     "human": "c8g4",
     "pieces": "Qg4#",
     "attacks": "Qg4#",
-    "rl": "Qg4#"
+    "rl": "Qg4#",
+    "pieces77": "Qg4#",
+    "attacks77": "Qg4#",
+    "medium": "Qg4#",
+    "distill": "Qg4#",
+    "rl2": "Qg4#"
   },
   {
     "fen": "7r/k5p1/5p1p/2N1p3/8/7P/PPP1n1PB/1KNrb3 b - - 6 32",
     "human": "d1c1",
     "pieces": "Rxc1#",
     "attacks": "Rxc1#",
-    "rl": "Rxc1#"
+    "rl": "Rxc1#",
+    "pieces77": "Rxc1#",
+    "attacks77": "Rxc1#",
+    "medium": "Rxc1#",
+    "distill": "Rxc1#",
+    "rl2": "Rxc1#"
   },
   {
     "fen": "8/8/4k1K1/1q3n2/5P2/8/7q/8 b - - 5 66",
     "human": "h2h6",
     "pieces": "Qh6#",
     "attacks": "Qh6#",
-    "rl": "Qh6#"
+    "rl": "Qh6#",
+    "pieces77": "Qh6#",
+    "attacks77": "Qh6#",
+    "medium": "Qh6#",
+    "distill": "Qh6#",
+    "rl2": "Qh6#"
   },
   {
     "fen": "8/1p3p2/1N1kp1n1/p5P1/2rP2R1/P3QP2/1PP4q/2K5 b - - 2 26",
     "human": "h2c2",
     "pieces": "Qxc2#",
     "attacks": "Qxc2#",
-    "rl": "Qxc2#"
+    "rl": "Qxc2#",
+    "pieces77": "Qxc2#",
+    "attacks77": "Qxc2#",
+    "medium": "Qxc2#",
+    "distill": "Qxc2#",
+    "rl2": "Qxc2#"
   },
   {
     "fen": "8/2R3pk/4qr1p/5p2/5P2/6QP/6PK/8 w - - 17 45",
     "human": "g3g7",
     "pieces": "Qxg7#",
     "attacks": "Qxg7#",
-    "rl": "Qxg7#"
+    "rl": "Qxg7#",
+    "pieces77": "Qxg7#",
+    "attacks77": "Qxg7#",
+    "medium": "Qxg7#",
+    "distill": "Qxg7#",
+    "rl2": "Qxg7#"
   },
   {
     "fen": "r2q3k/ppp2Q1p/1b1p2pB/4r3/6P1/2Nb4/PPP4P/2K2R1R w - - 1 18",
     "human": "h6g7",
     "pieces": "Qg7#",
     "attacks": "Qg7#",
-    "rl": "Qg7#"
+    "rl": "Qg7#",
+    "pieces77": "Qg7#",
+    "attacks77": "Qg7#",
+    "medium": "Qg7#",
+    "distill": "Qg7#",
+    "rl2": "Qg7#"
   },
   {
     "fen": "8/8/3k4/2p5/pp1n1p2/1q6/4p3/K7 b - - 5 77",
     "human": "d4c2",
     "pieces": "e1=Q#",
     "attacks": "e1=Q#",
-    "rl": "e1=Q#"
+    "rl": "e1=Q#",
+    "pieces77": "e1=Q#",
+    "attacks77": "Nc2#",
+    "medium": "Nc2#",
+    "distill": "Nc2#",
+    "rl2": "Nc2#"
   },
   {
     "fen": "2N5/8/8/2Q2B2/8/2Q5/k6K/8 w - - 17 76",
     "human": "c5c4",
     "pieces": "Q5a3#",
     "attacks": "Q5a3#",
-    "rl": "Q5a3#"
+    "rl": "Q5a3#",
+    "pieces77": "Q5a3#",
+    "attacks77": "Q5a3#",
+    "medium": "Q5a3#",
+    "distill": "Q5a3#",
+    "rl2": "Q5a3#"
   },
   {
     "fen": "4r1k1/5p2/1p4p1/8/pB1R4/P7/3R1r1P/7K b - - 2 33",
     "human": "e8e1",
     "pieces": "Re1#",
     "attacks": "Re1#",
-    "rl": "Re1#"
+    "rl": "Re1#",
+    "pieces77": "Re1#",
+    "attacks77": "Re1#",
+    "medium": "Re1#",
+    "distill": "Re1#",
+    "rl2": "Re1#"
   },
   {
     "fen": "k7/1p5p/p7/Q1p5/5P2/1P2q1P1/P1P3bP/1KBr4 b - - 6 29",
     "human": "e3c1",
     "pieces": "Qxc1#",
     "attacks": "Qxc1#",
-    "rl": "Qxc1#"
+    "rl": "Qxc1#",
+    "pieces77": "Qxc1#",
+    "attacks77": "Qxc1#",
+    "medium": "Qxc1#",
+    "distill": "Qxc1#",
+    "rl2": "Qxc1#"
   },
   {
     "fen": "6R1/8/2QK4/k6p/1p5P/1P4P1/P7/4b3 w - - 3 64",
     "human": "g8a8",
     "pieces": "Ra8#",
     "attacks": "Ra8#",
-    "rl": "Ra8#"
+    "rl": "Ra8#",
+    "pieces77": "Ra8#",
+    "attacks77": "Ra8#",
+    "medium": "Ra8#",
+    "distill": "Ra8#",
+    "rl2": "Ra8#"
   },
   {
     "fen": "5Q2/7k/3N2p1/p3R3/P6p/7P/1PP2KP1/8 w - - 12 44",
     "human": "e5e7",
     "pieces": "Re7#",
     "attacks": "Re7#",
-    "rl": "Re7#"
+    "rl": "Re7#",
+    "pieces77": "Re7#",
+    "attacks77": "Re7#",
+    "medium": "Re7#",
+    "distill": "Re7#",
+    "rl2": "Re7#"
   },
   {
     "fen": "6rr/2p5/1p1p4/p2P4/P1P1kpPp/2P5/3R1KP1/7R w - - 2 36",
     "human": "h1e1",
     "pieces": "Rd4+",
     "attacks": "Rd4+",
-    "rl": "Rd4+"
+    "rl": "Rd4+",
+    "pieces77": "Rd4+",
+    "attacks77": "Rd4+",
+    "medium": "Re1#",
+    "distill": "Re1#",
+    "rl2": "Re1#"
   },
   {
     "fen": "7k/7p/7K/8/8/5q2/8/6q1 b - - 1 54",
     "human": "f3h3",
     "pieces": "Qg6#",
     "attacks": "Qh3#",
-    "rl": "Qh3#"
+    "rl": "Qh3#",
+    "pieces77": "Qh3#",
+    "attacks77": "Qh3#",
+    "medium": "Qh3#",
+    "distill": "Qg6#",
+    "rl2": "Qg6#"
   },
   {
     "fen": "r2qk3/pp2b3/2p4B/3np3/3P2QP/3B4/PPP2P2/R3K3 w Q - 3 21",
     "human": "d3g6",
     "pieces": "Bg6#",
     "attacks": "Bg6#",
-    "rl": "Bg6#"
+    "rl": "Bg6#",
+    "pieces77": "Bg6#",
+    "attacks77": "Bg6#",
+    "medium": "Bg6#",
+    "distill": "Bg6#",
+    "rl2": "Bg6#"
   },
   {
     "fen": "2q3k1/4R3/5Q2/6pp/p7/2PP3P/PP3P2/6K1 w - - 4 43",
     "human": "f6g7",
     "pieces": "Qg7#",
     "attacks": "Qg7#",
-    "rl": "Qg7#"
+    "rl": "Qg7#",
+    "pieces77": "Qg7#",
+    "attacks77": "Qg7#",
+    "medium": "Qg7#",
+    "distill": "Qg7#",
+    "rl2": "Qg7#"
   },
   {
     "fen": "8/8/8/8/p1K5/k7/2RN4/8 w - - 0 59",
     "human": "d2b1",
     "pieces": "Nb1#",
     "attacks": "Kc3",
-    "rl": "Kc3"
+    "rl": "Kc3",
+    "pieces77": "Nb1#",
+    "attacks77": "Nb1#",
+    "medium": "Nb1#",
+    "distill": "Nb1#",
+    "rl2": "Nb1#"
   },
   {
     "fen": "8/1Q6/8/4p1p1/4K1P1/2k5/8/7Q w - - 3 68",
     "human": "h1c1",
     "pieces": "Qc1#",
     "attacks": "Qc1#",
-    "rl": "Qc1#"
+    "rl": "Qc1#",
+    "pieces77": "Qc1#",
+    "attacks77": "Qc1#",
+    "medium": "Qc1#",
+    "distill": "Qc1#",
+    "rl2": "Qc1#"
   },
   {
     "fen": "3Rb1k1/5p2/4p2B/3pP1NP/2pP2P1/7K/8/3B4 w - - 3 51",
     "human": "d8e8",
     "pieces": "Rxe8#",
     "attacks": "Rxe8#",
-    "rl": "Rxe8#"
+    "rl": "Rxe8#",
+    "pieces77": "Rxe8#",
+    "attacks77": "Rxe8#",
+    "medium": "Rxe8#",
+    "distill": "Rxe8#",
+    "rl2": "Rxe8#"
   },
   {
     "fen": "3r1k2/3bq1pQ/2p1ppB1/1pPn4/2r5/4PN2/5PPP/2R2RK1 w - - 3 26",
     "human": "h7h8",
     "pieces": "Qh8#",
     "attacks": "Qh8#",
-    "rl": "Qh8#"
+    "rl": "Qh8#",
+    "pieces77": "Qh8#",
+    "attacks77": "Qh8#",
+    "medium": "Qh8#",
+    "distill": "Qh8#",
+    "rl2": "Qh8#"
   },
   {
     "fen": "r1b2k1r/ppQ1nBpp/3p1q2/4N3/4P3/8/P4PPP/R4RK1 w - - 0 16",
     "human": "c7d8",
     "pieces": "Qd8#",
     "attacks": "Qd8#",
-    "rl": "Qd8#"
+    "rl": "Qd8#",
+    "pieces77": "Qd8#",
+    "attacks77": "Qd8#",
+    "medium": "Qd8#",
+    "distill": "Qd8#",
+    "rl2": "Qd8#"
   },
   {
     "fen": "4k3/p3ppQ1/2pp2p1/6B1/4N3/1b2P3/q1B2PP1/2K5 b - - 7 36",
     "human": "a2c2",
     "pieces": "Qxc2#",
     "attacks": "Qxc2#",
-    "rl": "Qxc2#"
+    "rl": "Qxc2#",
+    "pieces77": "Qxc2#",
+    "attacks77": "Qxc2#",
+    "medium": "Qxc2#",
+    "distill": "Qxc2#",
+    "rl2": "Qxc2#"
   },
   {
     "fen": "8/1p3pk1/p5r1/3N4/3P1Q2/5n1K/PPP1q1PP/4r3 b - - 1 32",
     "human": "e2g2",
     "pieces": "Qxg2#",
     "attacks": "Qxg2#",
-    "rl": "Qxg2#"
+    "rl": "Qxg2#",
+    "pieces77": "Qxg2#",
+    "attacks77": "Qxg2#",
+    "medium": "Qxg2#",
+    "distill": "Qxg2#",
+    "rl2": "Qxg2#"
   },
   {
     "fen": "8/7k/pr5p/r6P/R5p1/8/K1P4B/2R5 b - - 2 39",
     "human": "a5a4",
     "pieces": "Rxa4#",
     "attacks": "Rxa4#",
-    "rl": "Rxa4#"
+    "rl": "Rxa4#",
+    "pieces77": "Rxa4#",
+    "attacks77": "Rxa4#",
+    "medium": "Rxa4#",
+    "distill": "Rxa4#",
+    "rl2": "Rxa4#"
   },
   {
     "fen": "r1kq1R2/3b2Q1/4B3/2p5/p2p4/P3b1BP/1P4P1/7K w - - 5 33",
     "human": "g7d7",
     "pieces": "Rxd8+",
     "attacks": "Rxd8+",
-    "rl": "Rxd8+"
+    "rl": "Rxd8+",
+    "pieces77": "Rxd8+",
+    "attacks77": "Rxd8+",
+    "medium": "Rxd8+",
+    "distill": "Rxd8+",
+    "rl2": "Rxd8+"
   },
   {
     "fen": "8/8/8/2R5/kPQ5/4p1p1/6P1/4K3 w - - 1 59",
     "human": "c5a5",
     "pieces": "Ra5#",
     "attacks": "Ra5#",
-    "rl": "Ra5#"
+    "rl": "Ra5#",
+    "pieces77": "Ra5#",
+    "attacks77": "Ra5#",
+    "medium": "Ra5#",
+    "distill": "Ra5#",
+    "rl2": "Ra5#"
   },
   {
     "fen": "8/1b6/8/1p2Q3/4P1p1/P7/2kpNK2/7R w - - 0 45",
     "human": "e5c3",
     "pieces": "Qc3#",
     "attacks": "Qc3#",
-    "rl": "Qc3#"
+    "rl": "Qc3#",
+    "pieces77": "Qc3#",
+    "attacks77": "Qc3#",
+    "medium": "Qc3#",
+    "distill": "Qc3#",
+    "rl2": "Qc3#"
   },
   {
     "fen": "4kb1r/1Q3ppp/2R3n1/3p4/5P2/6K1/P6P/8 w - - 3 32",
     "human": "c6c8",
     "pieces": "Rc8#",
     "attacks": "Rc8#",
-    "rl": "Rc8#"
+    "rl": "Rc8#",
+    "pieces77": "Rc8#",
+    "attacks77": "Rc8#",
+    "medium": "Rc8#",
+    "distill": "Rc8#",
+    "rl2": "Rc8#"
   },
   {
     "fen": "8/8/8/8/p2q4/1k6/8/1K6 b - - 3 73",
     "human": "d4d1",
     "pieces": "Qb2#",
     "attacks": "Qb2#",
-    "rl": "Qb2#"
+    "rl": "Qb2#",
+    "pieces77": "Qb2#",
+    "attacks77": "Qb2#",
+    "medium": "Qd1#",
+    "distill": "Qd1#",
+    "rl2": "Qd1#"
   },
   {
     "fen": "8/p1Q2b1p/5k2/5p1q/P3pP2/7P/6RK/8 w - - 3 37",
     "human": "c7e5",
     "pieces": "Qe5#",
     "attacks": "Qe5#",
-    "rl": "Qe5#"
+    "rl": "Qe5#",
+    "pieces77": "Qe5#",
+    "attacks77": "Qe5#",
+    "medium": "Qe5#",
+    "distill": "Qe5#",
+    "rl2": "Qe5#"
   },
   {
     "fen": "8/5k1p/2b2pp1/4p1b1/6KP/3P1PP1/2N5/8 b - - 1 40",
     "human": "c6d7",
     "pieces": "h5+",
     "attacks": "h5+",
-    "rl": "h5+"
+    "rl": "h5+",
+    "pieces77": "h5+",
+    "attacks77": "h5+",
+    "medium": "Bh6",
+    "distill": "Bd7#",
+    "rl2": "Bd7#"
   },
   {
     "fen": "r1b1r1k1/pp3p2/4pP2/2p5/3nP3/P1N2P2/BPPB3q/R2QK3 b Q - 0 20",
     "human": "h2g1",
     "pieces": "Qg1#",
     "attacks": "Qg1#",
-    "rl": "Qg1#"
+    "rl": "Qg1#",
+    "pieces77": "Qg1#",
+    "attacks77": "Qg1#",
+    "medium": "Qg1#",
+    "distill": "Qg1#",
+    "rl2": "Qg1#"
   },
   {
     "fen": "8/R5p1/5p2/5k1p/3P1N1P/4PKP1/2r2P2/3n4 w - - 5 38",
     "human": "e3e4",
     "pieces": "Ra5+",
     "attacks": "Ra5+",
-    "rl": "Ra5+"
+    "rl": "Ra5+",
+    "pieces77": "Ra5+",
+    "attacks77": "e4#",
+    "medium": "Ra5+",
+    "distill": "Ra5+",
+    "rl2": "Ra5+"
   },
   {
     "fen": "1Q6/2Bk1p2/2p1b1p1/2p5/2P3P1/1P5q/P4P2/6K1 w - - 6 43",
     "human": "b8d8",
     "pieces": "Qd8#",
     "attacks": "Qd8#",
-    "rl": "Qd8#"
+    "rl": "Qd8#",
+    "pieces77": "Qd8#",
+    "attacks77": "Qd8#",
+    "medium": "Qd8#",
+    "distill": "Qd8#",
+    "rl2": "Qd8#"
   },
   {
     "fen": "r1r4k/4bQ2/4p2p/p2pP2N/1n1q3P/3b2P1/5P2/RB2R1K1 w - - 1 35",
     "human": "f7g7",
     "pieces": "Qg7#",
     "attacks": "Qg7#",
-    "rl": "Qg7#"
+    "rl": "Qg7#",
+    "pieces77": "Qg7#",
+    "attacks77": "Qg7#",
+    "medium": "Qg7#",
+    "distill": "Qg7#",
+    "rl2": "Qg7#"
   },
   {
     "fen": "2r5/6pp/p3R3/1p5B/kP1n4/2P5/P5PP/2K5 w - - 1 29",
     "human": "e6a6",
     "pieces": "Rxa6#",
     "attacks": "Rxa6#",
-    "rl": "Rxa6#"
+    "rl": "Rxa6#",
+    "pieces77": "Rxa6#",
+    "attacks77": "Rxa6#",
+    "medium": "Rxa6#",
+    "distill": "Rxa6#",
+    "rl2": "Rxa6#"
   },
   {
     "fen": "6q1/8/5n1P/8/3k3K/6P1/8/8 b - - 4 78",
     "human": "g8g4",
     "pieces": "Qg4#",
     "attacks": "Qg4#",
-    "rl": "Qg4#"
+    "rl": "Qg4#",
+    "pieces77": "Qg4#",
+    "attacks77": "Qg4#",
+    "medium": "Qg4#",
+    "distill": "Qg4#",
+    "rl2": "Qg4#"
   },
   {
     "fen": "6k1/7p/6pP/K2pp3/1Pqb2P1/P2r4/8/8 b - - 3 50",
     "human": "d3a3",
     "pieces": "Rxa3#",
     "attacks": "Rxa3#",
-    "rl": "Rxa3#"
+    "rl": "Rxa3#",
+    "pieces77": "Rxa3#",
+    "attacks77": "Rxa3#",
+    "medium": "Rxa3#",
+    "distill": "Rxa3#",
+    "rl2": "Rxa3#"
   },
   {
     "fen": "r4rk1/pp2Rp1p/2p3p1/8/2b1P3/2Q5/P5PP/B4R1K w - - 0 25",
     "human": "c3h8",
     "pieces": "Qg7#",
     "attacks": "Qg7#",
-    "rl": "Qxc4"
+    "rl": "Qxc4",
+    "pieces77": "Qg7#",
+    "attacks77": "Qg7#",
+    "medium": "Qg7#",
+    "distill": "Qh8#",
+    "rl2": "Qh8#"
   },
   {
     "fen": "8/1R5Q/p2kp2p/Pp6/3p4/6PP/5qBK/2r5 b - - 1 33",
     "human": "f2g1",
     "pieces": "Qg1#",
     "attacks": "Qg1#",
-    "rl": "Qg1#"
+    "rl": "Qg1#",
+    "pieces77": "Qg1#",
+    "attacks77": "Qg1#",
+    "medium": "Qg1#",
+    "distill": "Qg1#",
+    "rl2": "Qg1#"
   },
   {
     "fen": "8/5pk1/7p/1Pp5/2P1n3/4bB1K/3pQ3/6q1 b - - 11 55",
     "human": "g1g3",
     "pieces": "Qg3#",
     "attacks": "Qg3#",
-    "rl": "Qg3#"
+    "rl": "Qg3#",
+    "pieces77": "Qg3#",
+    "attacks77": "Qg3#",
+    "medium": "Qg3#",
+    "distill": "Qg3#",
+    "rl2": "Qg3#"
   },
   {
     "fen": "r1bRr1k1/pp3p1p/q4Pp1/8/4pQ2/2P1B3/PP4PP/5RK1 w - - 4 26",
     "human": "d8e8",
     "pieces": "Rxe8#",
     "attacks": "Rxe8#",
-    "rl": "Rxe8#"
+    "rl": "Rxe8#",
+    "pieces77": "Rxe8#",
+    "attacks77": "Rxe8#",
+    "medium": "Rxe8#",
+    "distill": "Rxe8#",
+    "rl2": "Rxe8#"
   },
   {
     "fen": "Q7/8/8/p7/1p6/kP5K/P4R2/8 w - - 0 47",
     "human": "a8a5",
     "pieces": "Qxa5#",
     "attacks": "Qxa5#",
-    "rl": "Qxa5#"
+    "rl": "Qxa5#",
+    "pieces77": "Qxa5#",
+    "attacks77": "Qxa5#",
+    "medium": "Qxa5#",
+    "distill": "Qxa5#",
+    "rl2": "Qxa5#"
   },
   {
     "fen": "8/Q3p1kp/5pp1/3P1q2/7K/4P1P1/p6P/8 b - - 5 48",
     "human": "f5h5",
     "pieces": "Qh5#",
     "attacks": "Qh5#",
-    "rl": "Qg5+"
+    "rl": "Qg5+",
+    "pieces77": "Qh5#",
+    "attacks77": "g5+",
+    "medium": "g5+",
+    "distill": "g5+",
+    "rl2": "g5+"
   },
   {
     "fen": "5Q2/5p1k/5K2/5PP1/3p3q/8/1p6/8 w - - 11 54",
     "human": "f8g7",
     "pieces": "Qg7#",
     "attacks": "Qg7#",
-    "rl": "Qg7#"
+    "rl": "Qg7#",
+    "pieces77": "Qg7#",
+    "attacks77": "Qg7#",
+    "medium": "Qg7#",
+    "distill": "Qg7#",
+    "rl2": "Qg7#"
   },
   {
     "fen": "2Q5/8/8/7k/8/8/6Q1/2K5 w - - 1 53",
     "human": "c8h3",
     "pieces": "Qch3#",
     "attacks": "Qch3#",
-    "rl": "Qch3#"
+    "rl": "Qch3#",
+    "pieces77": "Qh8#",
+    "attacks77": "Qch3#",
+    "medium": "Qh8#",
+    "distill": "Qh8#",
+    "rl2": "Qh8#"
   },
   {
     "fen": "4k3/8/8/8/3b4/3qr2P/8/2K5 b - - 3 104",
     "human": "e3e1",
     "pieces": "Re1#",
     "attacks": "Re1#",
-    "rl": "Re1#"
+    "rl": "Re1#",
+    "pieces77": "Re1#",
+    "attacks77": "Re1#",
+    "medium": "Re1#",
+    "distill": "Re1#",
+    "rl2": "Re1#"
   },
   {
     "fen": "k7/pp4q1/6P1/2Q5/3n4/PP6/K2N1P2/7R w - - 1 37",
     "human": "c5c8",
     "pieces": "Qc8#",
     "attacks": "Qc8#",
-    "rl": "Qc8#"
+    "rl": "Qc8#",
+    "pieces77": "Qc8#",
+    "attacks77": "Qc8#",
+    "medium": "Qc8#",
+    "distill": "Qc8#",
+    "rl2": "Qc8#"
   },
   {
     "fen": "R7/pb4p1/1p4kp/2p2nq1/8/2PQ4/PP4PP/R6K b - - 0 24",
     "human": "g5g2",
     "pieces": "Qxg2#",
     "attacks": "Qxg2#",
-    "rl": "Qxg2#"
+    "rl": "Qxg2#",
+    "pieces77": "Qxg2#",
+    "attacks77": "Qxg2#",
+    "medium": "Qxg2#",
+    "distill": "Qxg2#",
+    "rl2": "Qxg2#"
   },
   {
     "fen": "r3r2k/pp4Rp/1b2P1pB/6N1/2p3P1/7P/PP3Q2/5RK1 w - - 1 28",
     "human": "g5f7",
     "pieces": "Nf7#",
     "attacks": "Nf7#",
-    "rl": "Rxh7+"
+    "rl": "Rxh7+",
+    "pieces77": "Nf7#",
+    "attacks77": "Rxh7+",
+    "medium": "Nf7#",
+    "distill": "Nf7#",
+    "rl2": "Nf7#"
   },
   {
     "fen": "1r3r2/2pq1knQ/p4b1p/4R1p1/P2P4/2P4P/2B3P1/R1B3K1 w - - 5 29",
     "human": "c2g6",
     "pieces": "Bg6#",
     "attacks": "Qg6+",
-    "rl": "Qg6+"
+    "rl": "Qg6+",
+    "pieces77": "Qg6+",
+    "attacks77": "Bg6#",
+    "medium": "Bg6#",
+    "distill": "Bg6#",
+    "rl2": "Bg6#"
   },
   {
     "fen": "3R4/8/5K1k/8/8/8/8/8 w - - 43 77",
     "human": "d8h8",
     "pieces": "Rh8#",
     "attacks": "Rh8#",
-    "rl": "Rh8#"
+    "rl": "Rh8#",
+    "pieces77": "Rh8#",
+    "attacks77": "Rh8#",
+    "medium": "Rh8#",
+    "distill": "Rh8#",
+    "rl2": "Rh8#"
   },
   {
     "fen": "8/4R3/3r2p1/5p2/1R5P/4nk2/6r1/7K b - - 2 48",
     "human": "d6d1",
     "pieces": "Rd1#",
     "attacks": "Rd1#",
-    "rl": "Rd1#"
+    "rl": "Rd1#",
+    "pieces77": "Rd1#",
+    "attacks77": "Rd1#",
+    "medium": "Rd1#",
+    "distill": "Rd1#",
+    "rl2": "Rd1#"
   },
   {
     "fen": "1Q6/5p2/6p1/4Q3/6k1/8/6P1/5K2 w - - 5 64",
     "human": "b8b4",
     "pieces": "Qb4#",
     "attacks": "Qg5+",
-    "rl": "Qb4#"
+    "rl": "Qb4#",
+    "pieces77": "Qb4#",
+    "attacks77": "Qb4#",
+    "medium": "Qb4#",
+    "distill": "Qb4#",
+    "rl2": "Qb4#"
   },
   {
     "fen": "rn3rk1/1b3ppp/3q4/1pp5/1nPp3P/1B1P1N2/1P1QNPP1/2KR3R b - c3 0 18",
     "human": "a8a1",
     "pieces": "Ra1#",
     "attacks": "Ra1#",
-    "rl": "Ra1#"
+    "rl": "Ra1#",
+    "pieces77": "dxc3",
+    "attacks77": "Ra1#",
+    "medium": "Ra1#",
+    "distill": "Ra1#",
+    "rl2": "Ra1#"
   },
   {
     "fen": "8/4RR2/8/1N1B3k/1P6/6Q1/1K6/8 w - - 6 54",
     "human": "f7h7",
     "pieces": "Rh7#",
     "attacks": "Rh7#",
-    "rl": "Rh7#"
+    "rl": "Rh7#",
+    "pieces77": "Rh7#",
+    "attacks77": "Rh7#",
+    "medium": "Rh7#",
+    "distill": "Rh7#",
+    "rl2": "Rh7#"
   },
   {
     "fen": "8/8/7K/8/8/6q1/5q2/5k2 b - - 13 73",
     "human": "f2h2",
     "pieces": "Qfh2#",
     "attacks": "Qfh2#",
-    "rl": "Qfh2#"
+    "rl": "Qfh2#",
+    "pieces77": "Qfh2#",
+    "attacks77": "Qfh2#",
+    "medium": "Qfh2#",
+    "distill": "Qfh2#",
+    "rl2": "Qfh2#"
   },
   {
     "fen": "k7/1p1N2p1/1q3b2/3B4/KP6/4r3/3R2QP/8 b - - 0 41",
     "human": "b6a6",
     "pieces": "Qa6#",
     "attacks": "Qa6#",
-    "rl": "Qa6#"
+    "rl": "Qa6#",
+    "pieces77": "Qa6#",
+    "attacks77": "Qa6#",
+    "medium": "Qa6#",
+    "distill": "Qa6#",
+    "rl2": "Qa6#"
   },
   {
     "fen": "1k6/p3R2p/6q1/8/3p3P/7K/5r2/4R3 b - - 1 39",
     "human": "g6g2",
     "pieces": "Qg2#",
     "attacks": "Qg2#",
-    "rl": "Qg2#"
+    "rl": "Qg2#",
+    "pieces77": "Qg2#",
+    "attacks77": "Qg2#",
+    "medium": "Qg2#",
+    "distill": "Qg2#",
+    "rl2": "Qg2#"
   },
   {
     "fen": "4r1r1/1p3p1k/p1b2P2/2p3Q1/8/2N5/PPP3PP/R6K w - - 1 27",
     "human": "g5h5",
     "pieces": "Qh5#",
     "attacks": "Qh5#",
-    "rl": "Qh5#"
+    "rl": "Qh5#",
+    "pieces77": "Qh5#",
+    "attacks77": "Qh5#",
+    "medium": "Qh5#",
+    "distill": "Qh5#",
+    "rl2": "Qh5#"
   },
   {
     "fen": "2rr2k1/1b3ppp/p2b4/3P4/Q3N1P1/P5qP/1P6/1R1R1B1K b - - 4 29",
     "human": "g3h2",
     "pieces": "Qh2#",
     "attacks": "Qh2#",
-    "rl": "Qh2#"
+    "rl": "Qh2#",
+    "pieces77": "Qh2#",
+    "attacks77": "Qh2#",
+    "medium": "Qh2#",
+    "distill": "Qh2#",
+    "rl2": "Qh2#"
   },
   {
     "fen": "2k5/2P5/1PK3p1/6P1/5p2/8/5P2/4q3 w - - 0 52",
     "human": "b6b7",
     "pieces": "b7#",
     "attacks": "b7#",
-    "rl": "b7#"
+    "rl": "b7#",
+    "pieces77": "b7#",
+    "attacks77": "b7#",
+    "medium": "b7#",
+    "distill": "b7#",
+    "rl2": "b7#"
   },
   {
     "fen": "5rk1/7p/p5pK/1p2QrR1/5R1P/2P5/3q4/8 w - - 0 40",
     "human": "e5g7",
     "pieces": "Rgxf5",
     "attacks": "Qg7#",
-    "rl": "Qg7#"
+    "rl": "Qg7#",
+    "pieces77": "Qg7#",
+    "attacks77": "Qg7#",
+    "medium": "Qg7#",
+    "distill": "Qg7#",
+    "rl2": "Qg7#"
   },
   {
     "fen": "Q7/4R3/6pk/3p1b1p/7P/5PP1/5b1K/3q4 w - - 0 42",
     "human": "a8h8",
     "pieces": "Qh8#",
     "attacks": "Qh8#",
-    "rl": "Qh8#"
+    "rl": "Qh8#",
+    "pieces77": "Qh8#",
+    "attacks77": "Qh8#",
+    "medium": "Qh8#",
+    "distill": "Qh8#",
+    "rl2": "Qh8#"
   },
   {
     "fen": "7r/5p1k/p2R4/P1p1pqQ1/2Pp4/1P1P2P1/7P/6K1 w - - 0 36",
     "human": "d6h6",
     "pieces": "Qxf5+",
     "attacks": "Qxf5+",
-    "rl": "Qxf5+"
+    "rl": "Qxf5+",
+    "pieces77": "Qxf5+",
+    "attacks77": "Qxf5+",
+    "medium": "Qxf5+",
+    "distill": "Qxf5+",
+    "rl2": "Qxf5+"
   },
   {
     "fen": "r4rk1/ppp3pp/2n5/3p4/6n1/1P2PN1q/PBPN1P1b/R2QRB1K b - - 5 15",
     "human": "g4f2",
     "pieces": "Nxf2#",
     "attacks": "Nxf2#",
-    "rl": "Nxf2#"
+    "rl": "Nxf2#",
+    "pieces77": "Nxf2#",
+    "attacks77": "Nxf2#",
+    "medium": "Nxf2#",
+    "distill": "Nxf2#",
+    "rl2": "Nxf2#"
   },
   {
     "fen": "8/p7/1p2Q3/1P4p1/2p2r1k/4R2n/8/7K w - - 6 51",
     "human": "e3h3",
     "pieces": "Qxh3#",
     "attacks": "Qxh3#",
-    "rl": "Qxh3#"
+    "rl": "Qxh3#",
+    "pieces77": "Qxh3#",
+    "attacks77": "Qxh3#",
+    "medium": "Rxh3#",
+    "distill": "Rxh3#",
+    "rl2": "Rxh3#"
   },
   {
     "fen": "r1b1k2r/pp3ppp/1qn5/3pP3/5P2/2P2N2/PP2KbPP/RN1Q1B1R b kq - 4 11",
     "human": "b6e3",
     "pieces": "Qe3#",
     "attacks": "Qe3#",
-    "rl": "Qe3#"
+    "rl": "Qe3#",
+    "pieces77": "Qe3#",
+    "attacks77": "Qe3#",
+    "medium": "Qe3#",
+    "distill": "Qxb2+",
+    "rl2": "Qe3#"
   },
   {
     "fen": "3r1r1k/1p6/p1n4p/2p5/3p4/P1PP1qPQ/B1P2P1P/5RK1 w - - 0 22",
     "human": "h3h6",
     "pieces": "Qxh6#",
     "attacks": "Qxh6#",
-    "rl": "Qxh6#"
+    "rl": "Qxh6#",
+    "pieces77": "Qxh6#",
+    "attacks77": "Qxh6#",
+    "medium": "Qxh6#",
+    "distill": "Qxh6#",
+    "rl2": "Qxh6#"
   },
   {
     "fen": "2k5/4Q3/p1nP4/7p/1p1P3P/1P3N2/P5K1/8 w - - 1 52",
     "human": "e7c7",
     "pieces": "Qc7#",
     "attacks": "Qc7#",
-    "rl": "Qc7#"
+    "rl": "Qc7#",
+    "pieces77": "Qc7#",
+    "attacks77": "Qc7#",
+    "medium": "Qc7#",
+    "distill": "Qc7#",
+    "rl2": "Qc7#"
   },
   {
     "fen": "6R1/pp2p2r/3pbp1k/2r4P/3RP3/P1P5/1P2B3/1K6 w - - 0 27",
     "human": "g8g6",
     "pieces": "Rg6#",
     "attacks": "Rg6#",
-    "rl": "Rg6#"
+    "rl": "Rg6#",
+    "pieces77": "Rg6#",
+    "attacks77": "Rg6#",
+    "medium": "Rg6#",
+    "distill": "Rg6#",
+    "rl2": "Rg6#"
   },
   {
     "fen": "7R/pp4Rb/4p2k/4B3/5P2/4K3/7P/8 w - - 13 56",
     "human": "h8h7",
     "pieces": "Rhxh7#",
     "attacks": "Rhxh7#",
-    "rl": "Rhxh7#"
+    "rl": "Rhxh7#",
+    "pieces77": "Rhxh7#",
+    "attacks77": "Rhxh7#",
+    "medium": "Rhxh7#",
+    "distill": "Rhxh7#",
+    "rl2": "Rhxh7#"
   },
   {
     "fen": "2b1Rrk1/b5p1/p5Qp/1p1pN2P/8/3P4/5qP1/7K b - - 1 36",
     "human": "f2g1",
     "pieces": "Qg1#",
     "attacks": "Qf1+",
-    "rl": "Qf1+"
+    "rl": "Qf1+",
+    "pieces77": "Qg1#",
+    "attacks77": "Qf1+",
+    "medium": "Qg1#",
+    "distill": "Qg1#",
+    "rl2": "Qg1#"
   },
   {
     "fen": "4r3/p7/2pR4/2r1P3/P4Q2/2P4P/1P4P1/4RK1k w - - 1 41",
     "human": "f1f2",
     "pieces": "e6",
     "attacks": "Ke2+",
-    "rl": "Ke2+"
+    "rl": "Ke2+",
+    "pieces77": "Rdd1",
+    "attacks77": "Ke2+",
+    "medium": "Kf2#",
+    "distill": "Kf2#",
+    "rl2": "Kf2#"
   },
   {
     "fen": "8/6pk/7p/8/7P/8/1qr5/6K1 b - - 15 72",
     "human": "b2b1",
     "pieces": "Qb1#",
     "attacks": "Qb1#",
-    "rl": "Qb1#"
+    "rl": "Qb1#",
+    "pieces77": "Qb1#",
+    "attacks77": "Qb1#",
+    "medium": "Rc1#",
+    "distill": "Qb1#",
+    "rl2": "Qb1#"
   },
   {
     "fen": "5q1k/ppn5/2p3Q1/2Ppr2P/1P1P4/3B2K1/P4r2/4R3 w - - 1 42",
     "human": "g6h7",
     "pieces": "Qh7#",
     "attacks": "Qh7#",
-    "rl": "Qh7#"
+    "rl": "Qh7#",
+    "pieces77": "Qh7#",
+    "attacks77": "Qh7#",
+    "medium": "Qh7#",
+    "distill": "Qh7#",
+    "rl2": "Qh7#"
   },
   {
     "fen": "1rr1k3/6Rp/b3NBp1/p2pP3/1p1P2PQ/nP5N/PK4Bq/8 w - - 1 33",
     "human": "g7e7",
     "pieces": "Rg8+",
     "attacks": "Re7#",
-    "rl": "Rg8+"
+    "rl": "Rg8+",
+    "pieces77": "Re7#",
+    "attacks77": "Re7#",
+    "medium": "Re7#",
+    "distill": "Re7#",
+    "rl2": "Re7#"
   },
   {
     "fen": "7r/p5p1/1p2p1k1/3p1pP1/4qn2/2P2RK1/P4R2/8 b - - 6 41",
     "human": "h8h3",
     "pieces": "Rh3#",
     "attacks": "Rh3#",
-    "rl": "Rh3#"
+    "rl": "Rh3#",
+    "pieces77": "Rh3#",
+    "attacks77": "Rh3#",
+    "medium": "Rh3#",
+    "distill": "Rh3#",
+    "rl2": "Rh3#"
   },
   {
     "fen": "8/4R2n/7k/5Q2/7p/8/2N3P1/6K1 w - - 0 62",
     "human": "e7h7",
     "pieces": "Qxh7+",
     "attacks": "Qxh7+",
-    "rl": "Qxh7+"
+    "rl": "Qxh7+",
+    "pieces77": "Qxh7+",
+    "attacks77": "Rxh7#",
+    "medium": "Rxh7#",
+    "distill": "Rxh7#",
+    "rl2": "Rxh7#"
   },
   {
     "fen": "1k6/2p3p1/1p3p2/p6p/1P2N3/P7/2r4r/4K3 b - - 3 37",
     "human": "c2c1",
     "pieces": "Rce2+",
     "attacks": "Rh1#",
-    "rl": "axb4"
+    "rl": "axb4",
+    "pieces77": "Rce2+",
+    "attacks77": "Rh1#",
+    "medium": "Rh1#",
+    "distill": "Rc1#",
+    "rl2": "Rh1#"
   },
   {
     "fen": "8/8/8/8/6P1/5kBP/2Q4K/3R4 w - - 5 58",
     "human": "c2d3",
     "pieces": "Rd3+",
     "attacks": "Rd3+",
-    "rl": "Rd3+"
+    "rl": "Rd3+",
+    "pieces77": "Rd3+",
+    "attacks77": "Rd3+",
+    "medium": "Rd3+",
+    "distill": "Rd3+",
+    "rl2": "Rd3+"
   },
   {
     "fen": "1qr3k1/1b3ppp/pb2pn2/1p5r/1P1N4/P1P2P2/N4QPP/2RR1B1K b - - 2 24",
     "human": "b8h2",
     "pieces": "Qxh2#",
     "attacks": "Qxh2#",
-    "rl": "Qxh2#"
+    "rl": "Qxh2#",
+    "pieces77": "Qxh2#",
+    "attacks77": "Qxh2#",
+    "medium": "Qxh2#",
+    "distill": "Qxh2#",
+    "rl2": "Qxh2#"
   },
   {
     "fen": "5rk1/ppp3bp/8/4p3/1nP5/P2rP1R1/1P2NP1q/R1Q1K3 b Q - 0 23",
     "human": "h2f2",
     "pieces": "Qxf2#",
     "attacks": "Qxf2#",
-    "rl": "Qxf2#"
+    "rl": "Qxf2#",
+    "pieces77": "Qxf2#",
+    "attacks77": "Qxf2#",
+    "medium": "Qxf2#",
+    "distill": "Qxf2#",
+    "rl2": "Qxf2#"
   },
   {
     "fen": "5R2/7p/2p3k1/2p2Np1/7P/1P1P3n/P1P1rr2/2R4K b - - 4 36",
     "human": "f2h2",
     "pieces": "Rh2#",
     "attacks": "Rh2#",
-    "rl": "Rh2#"
+    "rl": "Rh2#",
+    "pieces77": "Rh2#",
+    "attacks77": "Rh2#",
+    "medium": "Rh2#",
+    "distill": "Rh2#",
+    "rl2": "Rh2#"
   },
   {
     "fen": "8/1p6/p1p2pk1/2Pp1p2/1P1K1Pp1/1R4r1/2r5/1R6 b - - 1 56",
     "human": "c2c4",
     "pieces": "Rxb3",
     "attacks": "Rxb3",
-    "rl": "Rxb3"
+    "rl": "Rxb3",
+    "pieces77": "Rc4#",
+    "attacks77": "Rc4#",
+    "medium": "Rc4#",
+    "distill": "Rc4#",
+    "rl2": "Rc4#"
   },
   {
     "fen": "4Q3/1R3B2/6pk/8/1P3P1K/4r3/5n2/8 b - - 2 50",
     "human": "e3h3",
     "pieces": "Rxe8",
     "attacks": "Rh3#",
-    "rl": "Rh3#"
+    "rl": "Rh3#",
+    "pieces77": "Rh3#",
+    "attacks77": "Rh3#",
+    "medium": "Rxe8",
+    "distill": "Rh3#",
+    "rl2": "Rh3#"
   },
   {
     "fen": "R3Q3/5pk1/3p1np1/8/1pK1p3/8/4r3/8 w - - 2 62",
     "human": "e8h8",
     "pieces": "Qh8#",
     "attacks": "Qf8+",
-    "rl": "Qf8+"
+    "rl": "Qf8+",
+    "pieces77": "Qh8#",
+    "attacks77": "Qh8#",
+    "medium": "Qh8#",
+    "distill": "Qh8#",
+    "rl2": "Qh8#"
   },
   {
     "fen": "2r2rk1/1p3pp1/p3p3/3p1p2/PP5q/2P1RK2/5BP1/1R6 b - - 1 32",
     "human": "h4g4",
     "pieces": "Qg4#",
     "attacks": "Qg4#",
-    "rl": "Qg4#"
+    "rl": "Qg4#",
+    "pieces77": "Qg4#",
+    "attacks77": "Qg4#",
+    "medium": "Qg4#",
+    "distill": "Qg4#",
+    "rl2": "Qg4#"
   },
   {
     "fen": "2b1r1kr/2Q2n2/3b2p1/pp4Pp/3pP3/PP1B3P/1BP5/2K1RR2 w - - 1 29",
     "human": "c7f7",
     "pieces": "Qxf7#",
     "attacks": "Qxf7#",
-    "rl": "Qxf7#"
+    "rl": "Qxf7#",
+    "pieces77": "Qxf7#",
+    "attacks77": "Qxf7#",
+    "medium": "Qxf7#",
+    "distill": "Qxf7#",
+    "rl2": "Qxf7#"
   },
   {
     "fen": "1Q6/2r5/2kp4/4p3/4P3/2qB4/5PP1/6K1 w - - 0 56",
     "human": "b8b5",
     "pieces": "Bb5+",
     "attacks": "Qb5#",
-    "rl": "Qb5#"
+    "rl": "Qb5#",
+    "pieces77": "Bb5+",
+    "attacks77": "Qb5#",
+    "medium": "Qb5#",
+    "distill": "Qb5#",
+    "rl2": "Qb5#"
   },
   {
     "fen": "7k/2R5/6pp/pp3Qn1/8/7P/1q3PP1/6K1 w - - 2 49",
     "human": "f5c8",
     "pieces": "Qf8#",
     "attacks": "Qf8#",
-    "rl": "Qf8#"
+    "rl": "Qf8#",
+    "pieces77": "Qf8#",
+    "attacks77": "Qf8#",
+    "medium": "Qf8#",
+    "distill": "Qf8#",
+    "rl2": "Qf8#"
   },
   {
     "fen": "8/pp1q2k1/2p2pn1/7r/3PRP2/2P1R1K1/PP3P2/8 b - - 2 35",
     "human": "d7h3",
     "pieces": "Qh3#",
     "attacks": "Qh3#",
-    "rl": "Qh3#"
+    "rl": "Qh3#",
+    "pieces77": "Qh3#",
+    "attacks77": "Qh3#",
+    "medium": "Qh3#",
+    "distill": "Qh3#",
+    "rl2": "Qh3#"
   },
   {
     "fen": "8/8/1p3r2/p2R2Qp/P3k3/1P2p2P/2P2qP1/1R5K w - - 1 47",
     "human": "g5e5",
     "pieces": "Qe5#",
     "attacks": "Qe5#",
-    "rl": "Qe5#"
+    "rl": "Qe5#",
+    "pieces77": "Qe5#",
+    "attacks77": "Qe5#",
+    "medium": "Qe5#",
+    "distill": "Qe5#",
+    "rl2": "Qe5#"
   },
   {
     "fen": "8/1Q6/8/2Q5/8/8/k6P/6K1 w - - 3 61",
     "human": "c5a7",
     "pieces": "Qca7#",
     "attacks": "Qca7#",
-    "rl": "Qa5#"
+    "rl": "Qa5#",
+    "pieces77": "Qa5#",
+    "attacks77": "Qa5#",
+    "medium": "Qa5#",
+    "distill": "Qa5#",
+    "rl2": "Qa5#"
   },
   {
     "fen": "2r3k1/5ppp/p3p3/3p4/5P2/Pp1N2P1/2r2q1P/3QR2K b - - 12 31",
     "human": "f2g2",
     "pieces": "Qxh2#",
     "attacks": "Qd2",
-    "rl": "Qd2"
+    "rl": "Qd2",
+    "pieces77": "Qxh2#",
+    "attacks77": "Qxh2#",
+    "medium": "Qxh2#",
+    "distill": "Qxh2#",
+    "rl2": "Qxh2#"
   },
   {
     "fen": "r4r2/p1qn1p1p/2p1pB1k/P2nP3/2pP4/2P3Q1/5PP1/R4RK1 w - - 2 23",
     "human": "g3g5",
     "pieces": "Qg5#",
     "attacks": "Qg5#",
-    "rl": "Qg5#"
+    "rl": "Qg5#",
+    "pieces77": "Qg5#",
+    "attacks77": "Qg5#",
+    "medium": "Qg7+",
+    "distill": "Qg7+",
+    "rl2": "Qg7+"
   },
   {
     "fen": "8/8/2Q5/kP3N2/7p/1K6/2P5/8 w - - 0 65",
     "human": "c6a6",
     "pieces": "Qa6#",
     "attacks": "Qa6#",
-    "rl": "Qa6#"
+    "rl": "Qa6#",
+    "pieces77": "Qa6#",
+    "attacks77": "Qa6#",
+    "medium": "Qa6#",
+    "distill": "Qa6#",
+    "rl2": "Qa6#"
   },
   {
     "fen": "1r6/8/8/6PR/2k1p3/8/r6P/6K1 b - - 0 45",
     "human": "b8b1",
     "pieces": "Rb1#",
     "attacks": "e3",
-    "rl": "e3"
+    "rl": "e3",
+    "pieces77": "Rb1#",
+    "attacks77": "e3",
+    "medium": "Rb1#",
+    "distill": "Rb1#",
+    "rl2": "Rb1#"
   },
   {
     "fen": "8/k1K5/8/8/8/1Q5P/6P1/8 w - - 13 55",
     "human": "b3b7",
     "pieces": "Qb7#",
     "attacks": "Qb7#",
-    "rl": "Qb7#"
+    "rl": "Qb7#",
+    "pieces77": "Qb7#",
+    "attacks77": "Qb7#",
+    "medium": "Qb7#",
+    "distill": "Qb7#",
+    "rl2": "Qb7#"
   },
   {
     "fen": "3r1k2/2b2p2/p2p1N2/2pP1BQ1/2P5/4R3/6K1/8 w - - 2 46",
     "human": "f6h7",
     "pieces": "Qg8#",
     "attacks": "Qg8#",
-    "rl": "Qg8#"
+    "rl": "Qg8#",
+    "pieces77": "Qg8#",
+    "attacks77": "Qg8#",
+    "medium": "Qg8#",
+    "distill": "Qg8#",
+    "rl2": "Qg8#"
   },
   {
     "fen": "5r1k/p7/3B4/6pp/3bq1P1/1Q5K/PPP4P/R7 b - - 0 27",
     "human": "e4g4",
     "pieces": "Rf3+",
     "attacks": "Qxg4#",
-    "rl": "Qxg4#"
+    "rl": "Qxg4#",
+    "pieces77": "Qxg4#",
+    "attacks77": "Qxg4#",
+    "medium": "Qxg4#",
+    "distill": "Qxg4#",
+    "rl2": "Qxg4#"
   },
   {
     "fen": "4r1k1/p1p2ppp/8/1N6/1b4n1/1P5P/P3nPP1/R2R1K2 b - - 0 21",
     "human": "g4h2",
     "pieces": "Nf6",
     "attacks": "Nh2#",
-    "rl": "Nh2#"
+    "rl": "Nh2#",
+    "pieces77": "Nh2#",
+    "attacks77": "Nh2#",
+    "medium": "Nh2#",
+    "distill": "Nh2#",
+    "rl2": "Nh2#"
   }
 ]

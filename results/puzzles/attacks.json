@@ -1,0 +1,119 @@
+{
+  "all": {
+    "count": 4096,
+    "first": 2715,
+    "solved": 2248
+  },
+  "buckets": {
+    "mateIn1": {
+      "count": 635,
+      "first": 549,
+      "solved": 549
+    },
+    "mateIn2": {
+      "count": 584,
+      "first": 391,
+      "solved": 373
+    },
+    "mateIn3": {
+      "count": 124,
+      "first": 65,
+      "solved": 44
+    },
+    "fork": {
+      "count": 531,
+      "first": 337,
+      "solved": 291
+    },
+    "pin": {
+      "count": 226,
+      "first": 123,
+      "solved": 86
+    },
+    "skewer": {
+      "count": 86,
+      "first": 55,
+      "solved": 43
+    },
+    "discoveredAttack": {
+      "count": 198,
+      "first": 83,
+      "solved": 54
+    },
+    "endgame": {
+      "count": 2063,
+      "first": 1358,
+      "solved": 1108
+    },
+    "0-1199": {
+      "count": 1555,
+      "first": 1252,
+      "solved": 1225
+    },
+    "1200-1599": {
+      "count": 949,
+      "first": 627,
+      "solved": 565
+    },
+    "1600-1999": {
+      "count": 839,
+      "first": 457,
+      "solved": 339
+    },
+    "2000-9999": {
+      "count": 753,
+      "first": 379,
+      "solved": 119
+    }
+  },
+  "demo_picks": [
+    "e6e7",
+    "b6a5",
+    "d5g2",
+    "f5e5",
+    "e2g4",
+    "d4e2",
+    "c1c2",
+    "d5f5",
+    "g6h5",
+    "e8e1",
+    "a5c3",
+    "h4e1",
+    "f6f3",
+    "e2e6",
+    "f5e6",
+    "d7d6",
+    "g4f5",
+    "d3d4",
+    "f8b8",
+    "c2c1",
+    "e5c3",
+    "d6h2",
+    "d1h5",
+    "d3c4",
+    "f8e8",
+    "b5a7",
+    "d4e2",
+    "f4h6",
+    "d1d8",
+    "a2a4",
+    "f3e5",
+    "b1b7",
+    "f1e2",
+    "d7f5",
+    "a5c3",
+    "c1c7",
+    "c1e3",
+    "h8h1",
+    "c5f2",
+    "h3f2",
+    "a6c8",
+    "f3d2",
+    "d1a1",
+    "b4a5",
+    "g6g3",
+    "a8c8",
+    "c8b8",
+    "e7e6"
+  ]
+}
