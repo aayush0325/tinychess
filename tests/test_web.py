@@ -182,3 +182,49 @@ def test_knight_interventions_match_frozen_policy(page):
     page.click("#tour-skip")
     page.wait_for_function("!tour.open && knightCut === 2")
     assert page.evaluate("game.fen()") == board.fen()
+
+
+def test_tour_keeps_spotlight_clear_on_rotation(page):
+    page.goto(Path("web/index.html").resolve().as_uri() + "?tour=1")
+    page.wait_for_function("tour.open")
+    page.evaluate("document.fonts.ready")
+    tabs = page.get_by_role("tab")
+    assert tabs.count() == 8
+    for width, height in [(320, 568), (568, 320), (800, 600), (390, 844)]:
+        page.set_viewport_size({"width": width, "height": height})
+        for i in range(tabs.count()):
+            tabs.nth(i).click()
+            assert page.evaluate("""() => {
+              const spot = document.querySelector('#spotlight').getBoundingClientRect();
+              const panel = document.querySelector('#guide').getBoundingClientRect();
+              return [spot, panel].every(r => r.width && r.height && r.top >= 0 &&
+                r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight) &&
+                (panel.left >= spot.right || panel.right <= spot.left ||
+                 panel.top >= spot.bottom || panel.bottom <= spot.top);
+            }"""), (width, height, i)
+    page.get_by_role("button", name="Finish").click()
+    page.wait_for_function("!tour.open && game.fen() === startFen")
+
+
+def test_offline_study_links_back_to_experiment(page):
+    page.goto(Path("web/study.html").resolve().as_uri())
+    page.evaluate("document.fonts.ready")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.locator("article").count() == 17
+    assert page.locator(".equations .katex math").count() == 22
+    assert page.evaluate("document.fonts.check('16px KaTeX_Main')")
+    # Scrolling to the last column must not leave a partial measurement
+    # visible under the pinned name, e.g. 1.432 appearing as 432.
+    assert page.locator(".table-scroll").evaluate_all("""tables => tables.every(table => {
+      table.scrollLeft = table.scrollWidth;
+      const [label, ...metrics] = Array.from(table.querySelectorAll("th"),
+        cell => cell.getBoundingClientRect());
+      return metrics.every(col => col.right <= label.right + 1 || col.left >= label.right - 1);
+    })""")
+    page.click('nav a[href="#contents"]')
+    page.click('#contents a[href="#chapter-14"]')
+    page.click('#chapter-14 a[href*="study=knights"]')
+    page.wait_for_url("**/index.html?study=knights")
+    page.wait_for_function("ready && net.tag === 'pieces77'")
+    page.get_by_text("Drop attacker", exact=True).click()
+    assert "82.2% to 22.7%" in page.inner_text("#knight-effect")

@@ -319,6 +319,9 @@ interpretation of this run. Update the prose and illustrative games for a new
 experiment. The Hub exporter verifies exact parameter equality for each variant
 and writes the release and SHA-256 manifest to `dist/hub/`. The browser archive
 and its manifest are `dist/TinyChess-demo.zip` and `dist/SHA256SUMS`.
+Use each published manifest to verify its downloads. Rebuilding can change
+file hashes even with identical parameters because SafeTensors metadata keys
+can appear in a different order and the PDF and ZIP include timestamps.
 
 For static hosting, serve `web/` without `node_modules/`. The root `vercel.json`
 uses the prebuilt assets. `?study=mate`, `?study=miss` and `?study=knights`

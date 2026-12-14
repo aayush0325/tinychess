@@ -78,7 +78,11 @@ def main():
         shutil.copyfile(path, OUT / path)
     manifest = []
     for path in sorted(OUT.rglob("*")):
-        if path.is_file() and path.name != "SHA256SUMS" and ".cache" not in path.parts:
+        if (
+            path.is_file()
+            and path.name != "SHA256SUMS"
+            and not {".cache", "__pycache__"}.intersection(path.parts)
+        ):
             manifest.append(
                 f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(OUT)}"
             )

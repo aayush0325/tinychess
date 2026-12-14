@@ -20,11 +20,35 @@
   .caption, .legend, figcaption { font-size:var(--caption); line-height:1.55 }
   figure { padding:0; margin:var(--xl) 0 }
   .table-scroll, .equations { overflow-x:auto; scrollbar-color:var(--muted) var(--faint) }
-  .table-scroll { padding-bottom:var(--sm) }
+  .table-scroll { padding-bottom:var(--sm); container-type:inline-size; scroll-snap-type:x mandatory }
   .table-scroll :is(th,td):first-child { position:sticky; left:0 }
   .table-scroll td:first-child { background:var(--paper) }
   table, .compact table { font-size:var(--caption); margin-top:var(--md) }
   th, td, .compact th, .compact td { padding-block:var(--sm) }
+  /* Stop on whole columns so a pinned name never hides the start of a number. */
+  @container (width < 35rem) {
+    .table-scroll table {
+      --columns:2; --name-width:6.75rem;
+      border-collapse:separate; border-spacing:0;
+    }
+    .table-scroll :is(th,td) { white-space:normal; padding-inline:var(--xs) }
+    table:has(th:nth-child(3)) :is(th,td):first-child { min-width:var(--name-width) }
+    table:has(th:nth-child(3)) :is(th,td):not(:first-child) {
+      min-width:calc((100cqi - var(--name-width)) / var(--columns));
+    }
+    th:not(:first-child) { scroll-snap-align:end }
+    table:has(th:nth-child(3))::before {
+      display:table-caption; position:sticky; left:0; width:fit-content;
+      content:"Scroll sideways for more columns.";
+      color:var(--muted); padding-bottom:var(--xs);
+    }
+  }
+  @container (24rem <= width < 35rem) {
+    .table-scroll table { --columns:3 }
+  }
+  @container (30rem <= width < 35rem) {
+    .table-scroll table { --columns:4 }
+  }
   .equations { margin-block:var(--lg); font-size:var(--body) }
   .katex-display { min-width:max-content; padding-inline:var(--sm) }
   .resources { padding-block:var(--lg) var(--xxl); flex-wrap:wrap; justify-content:space-between;
